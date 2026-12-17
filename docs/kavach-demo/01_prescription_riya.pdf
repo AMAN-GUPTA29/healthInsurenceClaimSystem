@@ -1,0 +1,55 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 1063 >>
+stream
+BT
+/F2 8 Tf 1 0 0 1 40 800 Tm (SYNTHETIC DEMO DOCUMENT - FICTIONAL - NOT A REAL MEDICAL RECORD) Tj
+/F2 16 Tf 1 0 0 1 40 770 Tm (SUNRISE FAMILY CLINIC) Tj
+/F1 10 Tf 1 0 0 1 40 748 Tm (Clinic: Sunrise Family Clinic, Gurugram \(Synthetic\)) Tj
+/F1 10 Tf 1 0 0 1 40 726 Tm (Doctor: Dr. Kavya Rao) Tj
+/F1 10 Tf 1 0 0 1 40 704 Tm (Qualification: MBBS, MD \(General Medicine\)) Tj
+/F1 10 Tf 1 0 0 1 40 682 Tm (Reg. No: HR/12345/2019) Tj
+/F2 14 Tf 1 0 0 1 40 652 Tm (MEDICAL PRESCRIPTION) Tj
+/F1 11 Tf 1 0 0 1 40 630 Tm (Patient: Riya Malhotra) Tj
+/F1 11 Tf 1 0 0 1 40 608 Tm (Age: 34) Tj
+/F1 11 Tf 1 0 0 1 40 586 Tm (Gender: F) Tj
+/F1 11 Tf 1 0 0 1 40 564 Tm (Date: 16-Dec-2026) Tj
+/F1 11 Tf 1 0 0 1 40 542 Tm (Diagnosis: Acute viral fever) Tj
+/F2 11 Tf 1 0 0 1 40 520 Tm (Rx) Tj
+/F1 11 Tf 1 0 0 1 40 498 Tm (1. Tab Paracetamol 650 mg - 1-0-1 for 3 days) Tj
+/F1 11 Tf 1 0 0 1 40 476 Tm (2. ORS sachet - as needed) Tj
+/F1 10 Tf 1 0 0 1 40 454 Tm (Review after 3 days if fever persists.) Tj
+/F1 10 Tf 1 0 0 1 40 432 Tm (Signed: Dr. Kavya Rao \(synthetic signature\)) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000257 00000 n 
+0000001372 00000 n 
+0000001469 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+1571
+%%EOF

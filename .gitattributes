@@ -1,0 +1,5 @@
+# Binary demo documents — never line-ending-convert (it corrupts PDFs)
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary

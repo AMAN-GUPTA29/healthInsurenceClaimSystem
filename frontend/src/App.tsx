@@ -8,6 +8,7 @@ import { ClaimSubmission } from './pages/ClaimSubmission'
 import { ClaimDetail } from './pages/ClaimDetail'
 import { ClaimHistory } from './pages/ClaimHistory'
 import { Reports } from './pages/Reports'
+import { KavachPage } from './pages/Kavach'
 
 // ── Global CSS Variables & Reset ──────────────────────────────────────────────
 const globalStyles = `
@@ -144,6 +145,13 @@ function Sidebar() {
             </div>
           )}
         </NavLink>
+        <NavLink to="/kavach">
+          {({ isActive }) => (
+            <div style={linkStyle(isActive)}>
+              <span>🛡️</span> Kavach AI Assistant
+            </div>
+          )}
+        </NavLink>
       </nav>
 
       {/* System status */}
@@ -163,6 +171,36 @@ function Sidebar() {
   )
 }
 
+// ── Console shell (sidebar + existing pages) ──────────────────────────────────
+
+function ConsoleShell() {
+  return (
+    <div style={{
+      display: 'flex',
+      height: '100vh',
+      overflow: 'hidden',
+      position: 'relative' as const,
+      zIndex: 1,
+    }}>
+      <Sidebar />
+      <main style={{
+        flex: 1,
+        overflowY: 'auto' as const,
+        padding: '32px 40px',
+      }}>
+        <Routes>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/claims" element={<ClaimHistory />} />
+          <Route path="/claims/new" element={<ClaimSubmission />} />
+          <Route path="/claims/:claimId" element={<ClaimDetail />} />
+          <Route path="/reports" element={<Reports />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+    </div>
+  )
+}
+
 // ── App ───────────────────────────────────────────────────────────────────────
 
 export default function App() {
@@ -170,29 +208,11 @@ export default function App() {
     <>
       <style>{globalStyles}</style>
       <BrowserRouter>
-        <div style={{
-          display: 'flex',
-          height: '100vh',
-          overflow: 'hidden',
-          position: 'relative' as const,
-          zIndex: 1,
-        }}>
-          <Sidebar />
-          <main style={{
-            flex: 1,
-            overflowY: 'auto' as const,
-            padding: '32px 40px',
-          }}>
-            <Routes>
-              <Route path="/" element={<Dashboard />} />
-              <Route path="/claims" element={<ClaimHistory />} />
-              <Route path="/claims/new" element={<ClaimSubmission />} />
-              <Route path="/claims/:claimId" element={<ClaimDetail />} />
-              <Route path="/reports" element={<Reports />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </main>
-        </div>
+        <Routes>
+          {/* Kavach AI is a full-screen consumer page, outside the console shell. */}
+          <Route path="/kavach" element={<KavachPage />} />
+          <Route path="*" element={<ConsoleShell />} />
+        </Routes>
       </BrowserRouter>
     </>
   )
