@@ -199,3 +199,118 @@ class TestFraudAnalysisFailure:
         with pytest.raises(ComponentFailureError) as exc_info:
             await agent.run(claim)
         assert exc_info.value.recoverable is True
+
+
+# ── Treatment date vs. bill date ─────────────────────────────────────────────
+
+from app.domain.extraction import (  # noqa: E402
+    ClaimExtractionResult,
+    DischargeSummaryExtraction,
+    DocumentExtractionResult,
+    HospitalBillExtraction,
+    PharmacyBillExtraction,
+    PrescriptionExtraction,
+)
+from app.domain.models import DocumentQuality, DocumentType  # noqa: E402
+
+
+def _ex(file_id, payload, document_date):
+    return DocumentExtractionResult(
+        file_id=file_id, document_type=payload.document_type, quality=DocumentQuality.GOOD,
+        document_date=document_date, extraction=payload,
+    )
+
+
+def claim_with_bills(*, treatment_date, extractions, history=None, amount="1500"):
+    claim = make_claim(amount=amount, treatment_date=treatment_date, history=history)
+    claim.submission.documents = [
+        DocumentMetadata(file_id=e.file_id, file_name=f"{e.file_id}.pdf") for e in extractions
+    ]
+    claim.extraction_result = ClaimExtractionResult(extractions=extractions)
+    return claim
+
+
+def hospital_bill(file_id, d):
+    return _ex(file_id, HospitalBillExtraction(bill_date=d, confidence=0.9), d)
+
+
+def prescription(file_id, d):
+    return _ex(file_id, PrescriptionExtraction(prescription_date=d, confidence=0.9), d)
+
+
+def history_on(d, n):
+    return [ClaimHistoryItem(claim_id=f"H{i}", date=d, amount=Decimal("1500")) for i in range(n)]
+
+
+class TestTreatmentDateMismatch:
+    @pytest.mark.anyio
+    async def test_matching_bill_date_raises_nothing(self, agent):
+        claim = claim_with_bills(treatment_date=date(2024, 11, 1),
+                                 extractions=[prescription("RX", date(2024, 10, 31)), hospital_bill("BILL", date(2024, 11, 1))])
+        result = await agent.run(claim)
+        assert "TREATMENT_DATE_MISMATCH" not in result.deterministic_thresholds_triggered
+        assert result.requires_manual_review is False
+
+    @pytest.mark.anyio
+    async def test_claimed_date_not_on_any_bill_forces_manual_review(self, agent):
+        claim = claim_with_bills(treatment_date=date(2024, 10, 1),
+                                 extractions=[hospital_bill("F008_hospital_bill", date(2024, 11, 1))])
+        result = await agent.run(claim)
+        assert "TREATMENT_DATE_MISMATCH" in result.deterministic_thresholds_triggered
+        assert result.requires_manual_review is True
+        assert result.risk_level == FraudRiskLevel.HIGH
+        flag = next(f for f in result.flags if f.code == "TREATMENT_DATE_MISMATCH")
+        assert "2024-10-01" in flag.message and "F008_hospital_bill.pdf is dated 2024-11-01" in flag.message
+        assert flag.evidence["bill_dates"] == {"F008_hospital_bill.pdf": "2024-11-01"}
+
+    @pytest.mark.anyio
+    async def test_prescription_date_alone_is_not_compared(self, agent):
+        claim = claim_with_bills(treatment_date=date(2024, 11, 1),
+                                 extractions=[prescription("RX", date(2024, 10, 31))])
+        result = await agent.run(claim)
+        assert "TREATMENT_DATE_MISMATCH" not in result.deterministic_thresholds_triggered
+
+    @pytest.mark.anyio
+    async def test_no_extraction_means_no_comparison(self, agent):
+        claim = make_claim(amount="1500", treatment_date=date(2024, 10, 1))  # extraction_result is None
+        result = await agent.run(claim)
+        assert "TREATMENT_DATE_MISMATCH" not in result.deterministic_thresholds_triggered
+
+    @pytest.mark.anyio
+    async def test_any_matching_bill_is_enough(self, agent):
+        claim = claim_with_bills(treatment_date=date(2024, 11, 2), extractions=[
+            hospital_bill("BILL", date(2024, 11, 1)),
+            _ex("PHARM", PharmacyBillExtraction(bill_date=date(2024, 11, 2), confidence=0.9), date(2024, 11, 2)),
+        ])
+        result = await agent.run(claim)
+        assert "TREATMENT_DATE_MISMATCH" not in result.deterministic_thresholds_triggered
+
+    @pytest.mark.anyio
+    async def test_date_inside_admission_discharge_span_matches(self, agent):
+        summary = DischargeSummaryExtraction(admission_date=date(2024, 11, 1), discharge_date=date(2024, 11, 4),
+                                             confidence=0.9)
+        claim = claim_with_bills(treatment_date=date(2024, 11, 3), extractions=[_ex("DS", summary, date(2024, 11, 4))])
+        result = await agent.run(claim)
+        assert "TREATMENT_DATE_MISMATCH" not in result.deterministic_thresholds_triggered
+
+    @pytest.mark.anyio
+    async def test_wrong_date_cannot_hide_a_same_day_pattern(self, agent, policy_repository):
+        # The reported case: 6 earlier claims on 1 Nov, new claim typed as 1 Oct with a 1 Nov bill.
+        limit = policy_repository.fraud_thresholds.same_day_claims_limit
+        claim = claim_with_bills(treatment_date=date(2024, 10, 1),
+                                 extractions=[hospital_bill("BILL", date(2024, 11, 1))],
+                                 history=history_on(date(2024, 11, 1), 6))
+        result = await agent.run(claim)
+        assert result.same_day_claim_count == 7 > limit
+        assert {"TREATMENT_DATE_MISMATCH", "SAME_DAY_CLAIMS_LIMIT_EXCEEDED"} <= set(result.deterministic_thresholds_triggered)
+        flag = next(f for f in result.flags if f.code == "SAME_DAY_CLAIMS_LIMIT_EXCEEDED")
+        assert "2024-11-01" in flag.message and "taken from the bill" in flag.message
+
+    @pytest.mark.anyio
+    async def test_same_day_count_still_uses_claimed_date_when_it_matches(self, agent):
+        claim = claim_with_bills(treatment_date=date(2024, 11, 1),
+                                 extractions=[hospital_bill("BILL", date(2024, 11, 1))],
+                                 history=history_on(date(2024, 11, 1), 1))
+        result = await agent.run(claim)
+        assert result.same_day_claim_count == 2
+        assert result.requires_manual_review is False
