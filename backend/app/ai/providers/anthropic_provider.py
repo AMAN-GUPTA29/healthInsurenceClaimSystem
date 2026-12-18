@@ -88,10 +88,6 @@ class AnthropicProvider(AIProvider):
         self._max_tokens = max_tokens
         self._timeout_seconds = timeout_seconds
         self._client: Optional[AsyncAnthropic] = None  # type: ignore[valid-type]
-        # Newer Claude models reject `temperature`; learned on first rejection.
-        self._omit_temperature = False
-        # ...and some reject a forced tool_choice; also learned on first rejection.
-        self._no_forced_tool = False
 
     # ── Lifecycle ─────────────────────────────────────────────────────────────
 
@@ -240,44 +236,6 @@ class AnthropicProvider(AIProvider):
             provider=self.PROVIDER_NAME,
         )
 
-    async def _create(self, kwargs: Dict[str, Any]) -> Any:
-        """messages.create with two compatibility fallbacks for newer models:
-        drop `temperature` when the API says it's deprecated, and replace a
-        forced tool_choice with `auto` + an instruction when forcing isn't
-        supported. Each is learned on the first 400 and then remembered.
-        Older models keep receiving exactly the same request as before."""
-        for _ in range(3):
-            if self._omit_temperature:
-                kwargs.pop("temperature", None)
-            if self._no_forced_tool:
-                self._unforce_tool_choice(kwargs)
-            try:
-                return await self._effective_client.messages.create(**kwargs)
-            except APIStatusError as exc:
-                message = str(exc.message).lower()
-                if exc.status_code == 400 and "temperature" in message and "temperature" in kwargs:
-                    self._omit_temperature = True
-                    continue
-                if (exc.status_code == 400 and "tool_choice" in message
-                        and kwargs.get("tool_choice", {}).get("type") in {"tool", "any"}):
-                    self._no_forced_tool = True
-                    continue
-                raise
-        return await self._effective_client.messages.create(**kwargs)
-
-    @staticmethod
-    def _unforce_tool_choice(kwargs: Dict[str, Any]) -> None:
-        """Models that reject a forced tool_choice get `auto` plus an explicit
-        instruction; a reply without the tool_use block still raises
-        AIResponseParseError downstream, exactly as before."""
-        choice = kwargs.get("tool_choice")
-        if not choice or choice.get("type") not in {"tool", "any"}:
-            return
-        name = choice.get("name") or kwargs["tools"][0]["name"]
-        kwargs["tool_choice"] = {"type": "auto"}
-        instruction = f"You must respond only by calling the `{name}` tool with your complete answer."
-        kwargs["system"] = f"{kwargs['system']}\n\n{instruction}" if kwargs.get("system") else instruction
-
     # ── Text Generation ───────────────────────────────────────────────────────
 
     async def generate_text(
@@ -303,7 +261,7 @@ class AnthropicProvider(AIProvider):
 
         t0 = time.monotonic()
         try:
-            response = await self._create(kwargs)
+            response = await self._effective_client.messages.create(**kwargs)
         except Exception as exc:
             raise self._wrap_error(exc) from exc
         latency_ms = (time.monotonic() - t0) * 1000
@@ -360,7 +318,7 @@ class AnthropicProvider(AIProvider):
 
         t0 = time.monotonic()
         try:
-            response = await self._create(kwargs)
+            response = await self._effective_client.messages.create(**kwargs)
         except Exception as exc:
             raise self._wrap_error(exc) from exc
         latency_ms = (time.monotonic() - t0) * 1000
@@ -463,7 +421,7 @@ class AnthropicProvider(AIProvider):
 
         t0 = time.monotonic()
         try:
-            response = await self._create(kwargs)
+            response = await self._effective_client.messages.create(**kwargs)
         except Exception as exc:
             raise self._wrap_error(exc) from exc
         latency_ms = (time.monotonic() - t0) * 1000

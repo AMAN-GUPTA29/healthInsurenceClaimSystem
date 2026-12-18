@@ -51,18 +51,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
     # Initialise AI provider
     from app.api.deps import get_ai_provider
-    from app.domain.errors import AIProviderNotConfiguredError
 
+    ai_provider = get_ai_provider()
     try:
-        ai_provider = get_ai_provider()
-    except AIProviderNotConfiguredError as exc:
-        # Kavach's explicitly selected offline demo mode can run without a
-        # key; AI-dependent endpoints report the missing key when called.
-        ai_provider = None
-        logger.error(f"AI provider not configured: {exc}. AI operations will fail until a key is set.")
-    try:
-        if ai_provider is None:
-            raise RuntimeError("no AI provider configured")
         await ai_provider.initialize()
         logger.info(
             f"AI provider '{ai_provider.provider_name}' initialised",
@@ -82,8 +73,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     logger.info("Shutting down application...")
 
     try:
-        if ai_provider is not None:
-            await ai_provider.close()
+        await ai_provider.close()
     except Exception:
         pass
 

@@ -53,7 +53,9 @@ from app.api.deps import (
 )
 from app.api.v1.schemas import ClaimListResponse, ClaimResponse
 from app.domain.models import Claim, ClaimCategory, generate_claim_id
-from app.services.claim_submission_service import run_and_persist_claim
+from app.domain.trace import TraceContext
+from app.repositories.trace_repository import TraceRepository
+from app.tracing.service import TraceService
 
 router = APIRouter()
 
@@ -117,7 +119,11 @@ async def submit_claim(
         simulate_component_failure=simulate_component_failure,
     )
     claim = Claim(claim_id=claim_id, submission=submission)
-    claim = await run_and_persist_claim(claim, pipeline=pipeline, claim_repository=claim_repository)
+
+    tracer = TraceService(TraceContext.new(claim_id=claim.claim_id), sink=TraceRepository())
+    claim = await pipeline.run(claim, tracer=tracer)
+
+    await claim_repository.save(claim)
     return ClaimResponse.from_claim(claim)
 
 

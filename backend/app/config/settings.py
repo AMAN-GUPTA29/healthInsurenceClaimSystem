@@ -138,37 +138,6 @@ class Settings(BaseSettings):
         description="Maximum size, in bytes, accepted for a single uploaded document.",
     )
 
-    # ── Kavach AI conversational assistant (docs/KAVACH.md) ─────────────────
-    kavach_mode: str = Field(
-        default="live",
-        pattern="^(live|offline_demo)$",
-        description="'live' uses the configured AI_PROVIDER/AI_MODEL. 'offline_demo' is an explicitly "
-        "selected, clearly labelled deterministic mode (rule-based planner + text parser for the bundled "
-        "synthetic PDFs) for running the demo without credentials. Never used silently as a fallback.",
-    )
-    kavach_policy_file_path: str = Field(
-        default="docs/kavach-demo/kavach_demo_policy.json",
-        description="Synthetic demo policy Kavach evaluates against (its own policy_id and active dates). "
-        "The original policy_terms.json is never modified or used by Kavach.",
-    )
-    kavach_demo_member_id: str = Field(
-        default="KVD001",
-        description="Synthetic member every Kavach session acts as (there is no login in this app). "
-        "Never taken from the client or the model.",
-    )
-    kavach_upload_dir: str = Field(
-        default="data/kavach_uploads",
-        description="Private storage root for Kavach draft attachments (never served statically).",
-    )
-    kavach_session_ttl_hours: int = Field(default=72, ge=1)
-    kavach_max_files_per_session: int = Field(default=6, ge=1, le=20)
-    kavach_max_message_chars: int = Field(default=1000, ge=50, le=5000)
-    kavach_model_timeout_seconds: int = Field(default=30, ge=1)
-    kavach_cookie_samesite: str = Field(default="lax", pattern="^(lax|strict|none)$")
-    kavach_cookie_secure: Optional[bool] = Field(
-        default=None, description="Force the Secure cookie flag. Default: set when the request is HTTPS."
-    )
-
     @field_validator("anthropic_api_key", mode="before")
     @classmethod
     def warn_missing_anthropic_key(cls, v: Optional[str]) -> Optional[str]:

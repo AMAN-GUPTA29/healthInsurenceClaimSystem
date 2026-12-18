@@ -139,15 +139,6 @@ class LocalFileDocumentStorage(DocumentStorage):
         with open(path, "rb") as f:
             return f.read()
 
-    def delete(self, storage_reference: str) -> None:
-        """Remove a stored file (used by Kavach to clean up unsubmitted
-        draft attachments). Same containment check as read(); missing
-        files are ignored. Not part of the DocumentStorage ABC, so existing
-        storage implementations and test doubles are unaffected."""
-        path = self._resolve(storage_reference)
-        if path.is_file():
-            path.unlink()
-
     def _resolve(self, storage_reference: str) -> Path:
         # storage_reference is always something *we* generated (via save()),
         # never taken directly from a client — but resolve+contain defensively

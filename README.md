@@ -14,15 +14,6 @@ A multi-agent architecture with a hard separation between **AI-assisted stages**
 
 ---
 
-## Kavach AI — conversational claims (hackathon extension)
-
-**Team RakshAI** (Aman Gupta, Akansh Vaibhav) added **Kavach AI** on top of this engine for Paytm Build for India (Theme 7, *"Conversations, not screens"*): a Hindi / Hinglish / English chat-and-voice assistant at `/kavach`. Members describe an OPD expense, attach documents, fix mismatches, ask policy questions, review the claim, and confirm it once. It submits through the **same nine-stage pipeline** described below, against a separate **synthetic** demo policy. The original `policy_terms.json`, `test_cases.json` and the 12-case evaluation are unchanged. No real insurer is involved and no money moves.
-
-- Setup, modes (live / offline demo), API, architecture and limitations: **[docs/KAVACH.md](docs/KAVACH.md)**
-- Timed pitch and recording script: **[docs/KAVACH_DEMO.md](docs/KAVACH_DEMO.md)**
-
----
-
 ## Architecture
 
 ```

@@ -60,9 +60,6 @@ data/*.db
 # ── Uploaded claim documents (dev/runtime artifacts, never source) ──────────
 backend/data/uploads/*
 !backend/data/uploads/.gitkeep
-# Kavach AI draft attachments (private, never source)
-backend/data/kavach_uploads/
-data/kavach_uploads/
 
 # ── Node / Frontend ─────────────────────────────────────────────────────────
 node_modules/
