@@ -1,0 +1,5 @@
+# PDFs and images are binary: never convert line endings (core.autocrlf would corrupt them).
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
