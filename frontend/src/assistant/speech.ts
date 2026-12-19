@@ -10,6 +10,9 @@ export type VoiceLang = 'en-IN' | 'hi-IN'
 /** Text → something that sounds right when spoken. */
 export function forSpeech(text: string): string {
   return text
+    .replace(/\s*\n+\s*•?\s*/g, '. ') // bullet lines → separate sentences
+    .replace(/•\s*/g, '')
+    .replace(/([.!?।])\s*\.\s/g, '$1 ')
     .replace(/₹\s?(\d+(?:,\d+)*(?:\.\d+)?)/g, '$1 rupees')
     .replace(/(\d)\.00\b/g, '$1') // "1350.00" → "1350"
     .replace(/\p{Extended_Pictographic}/gu, '')

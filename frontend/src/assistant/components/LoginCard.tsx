@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { HACKATHON_LABEL, KAVACH_TAGLINE, KavachMark, KavachWordmark } from './Brand'
+import { IconArrowRight, IconLock } from './Icons'
 
 interface Props {
   busy: boolean
@@ -18,9 +20,12 @@ export function LoginCard({ busy, error, onSubmit }: Props) {
           onSubmit(value)
         }}
       >
-        <div className="ca-logo" aria-hidden="true">🛡️</div>
-        <h1>Claims Assistant</h1>
-        <p>File an OPD claim by chatting or speaking. Start with your Member ID.</p>
+        <div className="ca-login-brand">
+          <KavachMark size={56} />
+          <KavachWordmark tagline={KAVACH_TAGLINE} />
+        </div>
+        <h1>Insurance claims made simpler.</h1>
+        <p>Get personalised assistance with your health insurance claims through voice or chat.</p>
         <div className="ca-field">
           <label htmlFor="ca-member">Member ID</label>
           <input
@@ -38,8 +43,10 @@ export function LoginCard({ busy, error, onSubmit }: Props) {
         {error && <p className="ca-err" role="alert" style={{ marginBottom: 12 }}>{error}</p>}
         <button type="submit" className="ca-primary" disabled={busy || !value.trim()}>
           {busy ? 'Checking…' : 'Continue'}
+          {!busy && <IconArrowRight size={18} />}
         </button>
-        <p className="ca-note">Your Member ID and policy are remembered in this browser only.</p>
+        <p className="ca-privacy"><IconLock size={14} /> Your Member ID and policy are remembered in this browser only.</p>
+        <div className="ca-login-foot"><span className="kv-proto">{HACKATHON_LABEL}</span></div>
       </form>
     </div>
   )

@@ -18,7 +18,7 @@ vi.mock('../assistant/api', async () => {
   const actual = await vi.importActual<typeof import('../assistant/api')>('../assistant/api')
   return {
     ...actual,
-    assistantApi: { lookupMember: vi.fn(), extractDocuments: vi.fn(), submitClaim: vi.fn(), chat: vi.fn() },
+    assistantApi: { lookupMember: vi.fn(), extractDocuments: vi.fn(), submitClaim: vi.fn(), chat: vi.fn(), claimsSummary: vi.fn() },
   }
 })
 vi.mock('../assistant/identity', () => ({
@@ -67,7 +67,7 @@ describe('AssistantPage — sign in', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
     expect(api.lookupMember).toHaveBeenCalledWith('EMP001')
     expect(saveIdentity).toHaveBeenCalledWith(RAJESH)
-    expect(await screen.findByText(/Hi Rajesh!.*PLUM_GHI_2024/)).toBeInTheDocument()
+    expect(await screen.findByText(/Hi Rajesh, how can I help you today\?.*PLUM_GHI_2024/)).toBeInTheDocument()
   })
 
   it('shows a clear error for an unknown Member ID', async () => {
@@ -83,7 +83,7 @@ describe('AssistantPage — sign in', () => {
   it('skips sign-in when the member is already saved, and can switch member', async () => {
     vi.mocked(loadIdentity).mockResolvedValue(RAJESH)
     renderPage()
-    expect(await screen.findByText(/Hi Rajesh!/)).toBeInTheDocument()
+    expect(await screen.findByText(/Hi Rajesh, how can I help you today\?/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Switch member' }))
     expect(clearIdentity).toHaveBeenCalled()
     expect(await screen.findByLabelText('Member ID')).toBeInTheDocument()
@@ -219,6 +219,14 @@ describe('AssistantPage — guided mode only accepts money-looking amounts', () 
     expect(await screen.findByText(/Noted: amount ₹1,500/)).toBeInTheDocument()
   })
 
+  it('points plan questions to AI chat', async () => {
+    renderPage()
+    await pickConsultation()
+    await sendMessage('what plans are available and can I upgrade?')
+    expect(await screen.findByText(/switch to ✨ AI chat/)).toBeInTheDocument()
+    expect(api.chat).not.toHaveBeenCalled()
+  })
+
   it('never calls the AI chat endpoint', async () => {
     renderPage()
     await pickConsultation()
@@ -232,7 +240,7 @@ describe('AssistantPage — AI mode', () => {
     vi.mocked(loadIdentity).mockResolvedValue(RAJESH)
   })
 
-  it('sends each message to the AI without member ID or name, and applies the fields it returns', async () => {
+  it('sends each message without the member name (ID only for the backend), and applies the fields it returns', async () => {
     api.chat.mockResolvedValue({
       reply: 'Got it — a dental visit on 1 Nov 2024 for ₹1,200. Please upload the dental bill.',
       category: 'DENTAL', treatment_date: '2024-11-01', claimed_amount: '1200.00', action: 'none',
@@ -242,16 +250,19 @@ describe('AssistantPage — AI mode', () => {
       decision: { decision: 'APPROVED', approved_amount: 1200, member_facing_message: 'Approved.' },
     } as never)
     renderPage('ai')
-    expect(await screen.findByText(/Ask me anything about policy PLUM_GHI_2024/)).toBeInTheDocument()
+    expect(await screen.findByText(/Ask me anything about your policy PLUM_GHI_2024/)).toBeInTheDocument()
     await sendMessage('went to the dentist on 1 nov 2024, paid around 1200')
     expect(await screen.findByText(/Please upload the dental bill/)).toBeInTheDocument()
 
     const body = api.chat.mock.calls[0][0]
     expect(body.message).toBe('went to the dentist on 1 nov 2024, paid around 1200')
     expect(body.draft).toEqual({ category: null, treatment_date: null, claimed_amount: null, documents_attached: 0, urgent: false })
-    const sent = JSON.stringify(body)
-    expect(sent).not.toContain('EMP001')
-    expect(sent).not.toContain('Rajesh Kumar')
+    // member_id goes to OUR backend only (to look up the claims summary); the AI never sees it
+    // (backend test: test_chat_gets_the_members_numbers_but_not_their_id). No name is sent at all.
+    expect(body.member_id).toBe('EMP001')
+    const { member_id: _memberId, ...forTheConversation } = body
+    expect(JSON.stringify(forTheConversation)).not.toContain('EMP001')
+    expect(JSON.stringify(body)).not.toContain('Rajesh Kumar')
 
     expect(screen.getByText('✓ Saved: Dental · 1 Nov 2024 · ₹1,200')).toBeInTheDocument()
     await attach('bill.pdf') // everything is known, so it goes straight to review
@@ -550,6 +561,9 @@ describe('speech text', () => {
     const { forSpeech, sentences } = await import('../assistant/speech')
     expect(forSpeech('Approved 1350.00 out of ₹1,500 🎉')).toBe('Approved 1350 out of 1,500 rupees')
     expect(sentences('Payable is 1350.00. Co-pay was 150.00. Done!')).toEqual(['Payable is 1350.00.', 'Co-pay was 150.00.', 'Done!'])
+    expect(sentences(forSpeech('We offer three plans:\n• Standard: free\n• Plus: ₹4,500 a year'))).toEqual([
+      'We offer three plans:.', 'Standard: free.', 'Plus: 4,500 rupees a year',
+    ])
   })
 })
 
@@ -629,5 +643,49 @@ describe('AssistantPage — urgent mode and payout message', () => {
   it('says nothing about a transfer when the claim is not approved', async () => {
     await fileClaim('MANUAL_REVIEW', 1350)
     expect(screen.queryByText(/will be transferred/)).not.toBeInTheDocument()
+  })
+})
+
+describe('AssistantPage — My claims', () => {
+  const SUMMARY = {
+    member_id: 'EMP001', as_of: '2026-12-19', total_claims: 3, approved: 1, partially_approved: 0, rejected: 1,
+    under_review: 1, stopped: 0, total_claimed: '10000.00', total_approved: '1350.00',
+    current_year: { policy_year: '2026–27', start: '2026-04-01', end: '2027-03-31', claims: 3, used: '1350.00',
+      pending_review: '900.00', annual_limit: '50000', remaining: '48650.00' },
+    current_year_by_category: [], years_with_claims: [], per_claim_limit: '5000',
+    recent_claims: [{ claim_id: 'CLM-1', treatment_date: '2026-12-01', category: 'CONSULTATION', claimed_amount: '1500.00',
+      decision: 'APPROVED', status: 'DECIDED', approved_amount: '1350.00' }],
+  }
+  beforeEach(() => {
+    vi.mocked(loadIdentity).mockResolvedValue(RAJESH)
+    api.claimsSummary.mockResolvedValue(SUMMARY as never)
+  })
+
+  it('the header button shows used and left this policy year, from the server summary', async () => {
+    renderPage()
+    await screen.findByText(/how can I help you today/)
+    await userEvent.click(screen.getByRole('button', { name: 'My claims' }))
+    expect(api.claimsSummary).toHaveBeenCalledWith('EMP001')
+    const card = await screen.findByRole('region', { name: 'My claims' })
+    expect(card).toHaveTextContent('₹48,650')
+    expect(card).toHaveTextContent('₹1,350 used of ₹50,000')
+    expect(card).toHaveTextContent('₹900 pending review')
+    expect(screen.getByText(/You've made 3 claims so far.*\(2026–27\).*₹48,650 is left/)).toBeInTheDocument()
+  })
+
+  it('guided mode answers "how much is left?" with the summary, without any AI call', async () => {
+    renderPage()
+    await pickConsultation()
+    await sendMessage('how much is left?')
+    expect(await screen.findByRole('region', { name: 'My claims' })).toBeInTheDocument()
+    expect(api.chat).not.toHaveBeenCalled()
+  })
+
+  it('shows a clear message if the summary cannot load', async () => {
+    api.claimsSummary.mockRejectedValue(new AssistantApiError(0, 'Could not reach the server.'))
+    renderPage()
+    await screen.findByText(/how can I help you today/)
+    await userEvent.click(screen.getByRole('button', { name: 'My claims' }))
+    expect(await screen.findByText(/couldn’t load your claims right now/)).toBeInTheDocument()
   })
 })

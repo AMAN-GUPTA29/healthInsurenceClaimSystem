@@ -22,8 +22,8 @@ import type {
 } from '../types'
 
 const CARD: React.CSSProperties = {
-  background: 'rgba(30, 41, 59, 0.6)',
-  border: '1px solid rgba(51, 65, 85, 0.5)',
+  background: '#F7F9FC',
+  border: '1px solid #E4EAF0',
   borderRadius: '16px',
   padding: '28px',
   backdropFilter: 'blur(8px)',
@@ -31,14 +31,14 @@ const CARD: React.CSSProperties = {
 }
 
 const STATUS_STYLE: Record<ClaimStatus, { bg: string; fg: string; border: string; label: string }> = {
-  SUBMITTED: { bg: 'rgba(99,102,241,0.12)', fg: '#a5b4fc', border: 'rgba(99,102,241,0.3)', label: 'Submitted' },
-  VALIDATING: { bg: 'rgba(99,102,241,0.12)', fg: '#a5b4fc', border: 'rgba(99,102,241,0.3)', label: 'Validating' },
-  BLOCKED: { bg: 'rgba(239,68,68,0.12)', fg: '#fca5a5', border: 'rgba(239,68,68,0.3)', label: 'Blocked' },
-  DOCUMENTS_PENDING: { bg: 'rgba(245,158,11,0.12)', fg: '#fcd34d', border: 'rgba(245,158,11,0.3)', label: 'Documents Needed' },
-  PROCESSING: { bg: 'rgba(34,197,94,0.12)', fg: '#86efac', border: 'rgba(34,197,94,0.3)', label: 'Processing' },
-  AWAITING_REVIEW: { bg: 'rgba(245,158,11,0.12)', fg: '#fcd34d', border: 'rgba(245,158,11,0.3)', label: 'Awaiting Review' },
-  DECIDED: { bg: 'rgba(34,197,94,0.12)', fg: '#86efac', border: 'rgba(34,197,94,0.3)', label: 'Decided' },
-  CLOSED: { bg: 'rgba(100,116,139,0.12)', fg: '#94a3b8', border: 'rgba(100,116,139,0.3)', label: 'Closed' },
+  SUBMITTED: { bg: 'rgba(0, 186, 242, 0.12)', fg: '#0072BC', border: 'rgba(0, 186, 242, 0.3)', label: 'Submitted' },
+  VALIDATING: { bg: 'rgba(0, 186, 242, 0.12)', fg: '#0072BC', border: 'rgba(0, 186, 242, 0.3)', label: 'Validating' },
+  BLOCKED: { bg: 'rgba(239,68,68,0.12)', fg: '#D93036', border: 'rgba(239,68,68,0.3)', label: 'Blocked' },
+  DOCUMENTS_PENDING: { bg: 'rgba(245,158,11,0.12)', fg: '#B26A00', border: 'rgba(245,158,11,0.3)', label: 'Documents Needed' },
+  PROCESSING: { bg: 'rgba(34,197,94,0.12)', fg: '#129E69', border: 'rgba(34,197,94,0.3)', label: 'Processing' },
+  AWAITING_REVIEW: { bg: 'rgba(245,158,11,0.12)', fg: '#B26A00', border: 'rgba(245,158,11,0.3)', label: 'Awaiting Review' },
+  DECIDED: { bg: 'rgba(34,197,94,0.12)', fg: '#129E69', border: 'rgba(34,197,94,0.3)', label: 'Decided' },
+  CLOSED: { bg: 'rgba(100,116,139,0.12)', fg: '#667085', border: 'rgba(100,116,139,0.3)', label: 'Closed' },
 }
 
 function StatusBadge({ status }: { status: ClaimStatus }) {
@@ -84,8 +84,8 @@ function Field({ label, value }: { label: string; value?: string | null }) {
   if (!value) return null
   return (
     <div style={{ marginBottom: '6px' }}>
-      <span style={{ color: '#64748b' }}>{label}: </span>
-      <span style={{ color: '#e2e8f0' }}>{value}</span>
+      <span style={{ color: '#667085' }}>{label}: </span>
+      <span style={{ color: '#101828' }}>{value}</span>
     </div>
   )
 }
@@ -93,7 +93,7 @@ function Field({ label, value }: { label: string; value?: string | null }) {
 function ExtractionSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div style={{ marginBottom: '14px' }}>
-      <div style={{ fontSize: '11px', color: '#818cf8', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '6px', fontWeight: 700 }}>
+      <div style={{ fontSize: '11px', color: '#0072BC', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '6px', fontWeight: 700 }}>
         {title}
       </div>
       <div style={{ fontSize: '13px' }}>{children}</div>
@@ -109,7 +109,7 @@ function ExtractedInfo({ result }: { result: DocumentExtractionResult }) {
   return (
     <div
       data-testid="extracted-information"
-      style={{ borderTop: '1px solid rgba(51, 65, 85, 0.6)', marginTop: '12px', paddingTop: '12px' }}
+      style={{ borderTop: '1px solid #E4EAF0', marginTop: '12px', paddingTop: '12px' }}
     >
       {e.warnings.length > 0 && (
         <div
@@ -122,7 +122,7 @@ function ExtractedInfo({ result }: { result: DocumentExtractionResult }) {
           }}
         >
           {e.warnings.map((w, i) => (
-            <div key={i} data-testid="extraction-warning" style={{ fontSize: '12px', color: '#fcd34d' }}>
+            <div key={i} data-testid="extraction-warning" style={{ fontSize: '12px', color: '#B26A00' }}>
               ⚠ {w}
             </div>
           ))}
@@ -144,11 +144,11 @@ function ExtractedInfo({ result }: { result: DocumentExtractionResult }) {
             <ExtractionSection title="Medications">
               {e.medications.map((m, i) => (
                 <div key={i} style={{ marginBottom: '8px' }}>
-                  <div style={{ color: '#e2e8f0' }}>
+                  <div style={{ color: '#101828' }}>
                     {m.name}
                     {m.strength ? ` ${m.strength}` : ''}
                   </div>
-                  <div style={{ color: '#94a3b8', fontSize: '12px' }}>
+                  <div style={{ color: '#667085', fontSize: '12px' }}>
                     {[m.dosage, m.frequency, m.duration].filter(Boolean).join(' · ') || '—'}
                   </div>
                 </div>
@@ -170,14 +170,14 @@ function ExtractedInfo({ result }: { result: DocumentExtractionResult }) {
           {e.line_items.length > 0 && (
             <ExtractionSection title="Line Items">
               {e.line_items.map((li, i) => (
-                <div key={i} style={{ display: 'flex', justifyContent: 'space-between', color: '#cbd5e1' }}>
+                <div key={i} style={{ display: 'flex', justifyContent: 'space-between', color: '#344054' }}>
                   <span>{li.description}</span>
                   <span>{fmtAmount(li.amount)}</span>
                 </div>
               ))}
             </ExtractionSection>
           )}
-          <div style={{ marginTop: '8px', fontWeight: 700, color: '#e2e8f0', display: 'flex', justifyContent: 'space-between' }}>
+          <div style={{ marginTop: '8px', fontWeight: 700, color: '#101828', display: 'flex', justifyContent: 'space-between' }}>
             <span>Total</span>
             <span>{fmtAmount(e.total)}</span>
           </div>
@@ -193,11 +193,11 @@ function ExtractedInfo({ result }: { result: DocumentExtractionResult }) {
           {e.tests.length > 0 && (
             <ExtractionSection title="Tests">
               {e.tests.map((t, i) => (
-                <div key={i} style={{ marginBottom: '6px', color: '#cbd5e1' }}>
-                  <span style={{ color: '#e2e8f0' }}>{t.test_name}</span>
+                <div key={i} style={{ marginBottom: '6px', color: '#344054' }}>
+                  <span style={{ color: '#101828' }}>{t.test_name}</span>
                   {t.result && <span> — {t.result}{t.unit ? ` ${t.unit}` : ''}</span>}
-                  {t.reference_range && <span style={{ color: '#64748b' }}> (Ref: {t.reference_range})</span>}
-                  {t.abnormal_flag && <span style={{ color: '#fca5a5' }}> ⚠ Abnormal</span>}
+                  {t.reference_range && <span style={{ color: '#667085' }}> (Ref: {t.reference_range})</span>}
+                  {t.abnormal_flag && <span style={{ color: '#D93036' }}> ⚠ Abnormal</span>}
                 </div>
               ))}
             </ExtractionSection>
@@ -214,7 +214,7 @@ function ExtractedInfo({ result }: { result: DocumentExtractionResult }) {
           {e.items.length > 0 && (
             <ExtractionSection title="Medicines">
               {e.items.map((it, i) => (
-                <div key={i} style={{ display: 'flex', justifyContent: 'space-between', color: '#cbd5e1' }}>
+                <div key={i} style={{ display: 'flex', justifyContent: 'space-between', color: '#344054' }}>
                   <span>
                     {it.medicine_name}
                     {it.quantity != null ? ` × ${it.quantity}` : ''}
@@ -224,7 +224,7 @@ function ExtractedInfo({ result }: { result: DocumentExtractionResult }) {
               ))}
             </ExtractionSection>
           )}
-          <div style={{ marginTop: '8px', fontWeight: 700, color: '#e2e8f0', display: 'flex', justifyContent: 'space-between' }}>
+          <div style={{ marginTop: '8px', fontWeight: 700, color: '#101828', display: 'flex', justifyContent: 'space-between' }}>
             <span>Total</span>
             <span>{fmtAmount(e.total)}</span>
           </div>
@@ -238,7 +238,7 @@ function ExtractedInfo({ result }: { result: DocumentExtractionResult }) {
           <Field label="Date" value={e.date_on_document} />
           <Field label="Diagnosis" value={e.diagnosis} />
           <Field label="Procedure" value={e.procedure} />
-          <div style={{ marginTop: '8px', fontWeight: 700, color: '#e2e8f0', display: 'flex', justifyContent: 'space-between' }}>
+          <div style={{ marginTop: '8px', fontWeight: 700, color: '#101828', display: 'flex', justifyContent: 'space-between' }}>
             <span>Amount</span>
             <span>{fmtAmount(e.amount)}</span>
           </div>
@@ -257,7 +257,7 @@ function ExtractedInfo({ result }: { result: DocumentExtractionResult }) {
         </>
       )}
 
-      <div style={{ marginTop: '10px', fontSize: '11px', color: '#64748b' }}>
+      <div style={{ marginTop: '10px', fontSize: '11px', color: '#667085' }}>
         Extraction confidence: {e.confidence.toFixed(2)}
       </div>
     </div>
@@ -286,44 +286,44 @@ function DocumentCard({
     <div
       data-testid="document-result-card"
       style={{
-        background: 'rgba(15, 23, 42, 0.5)',
-        border: '1px solid rgba(51, 65, 85, 0.6)',
+        background: '#FFFFFF',
+        border: '1px solid #E4EAF0',
         borderRadius: '10px',
         padding: '14px 16px',
       }}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-        <span style={{ fontSize: '13px', fontWeight: 600, color: '#e2e8f0' }}>
+        <span style={{ fontSize: '13px', fontWeight: 600, color: '#101828' }}>
           {doc.file_name ?? doc.file_id}
         </span>
-        <span style={{ fontSize: '11px', color: '#64748b' }}>{statusLabel}</span>
+        <span style={{ fontSize: '11px', color: '#667085' }}>{statusLabel}</span>
       </div>
       {skipReason && (
         <p
           data-testid="document-skip-reason"
-          style={{ margin: '0 0 8px', fontSize: '11px', color: '#94a3b8', lineHeight: 1.5 }}
+          style={{ margin: '0 0 8px', fontSize: '11px', color: '#667085', lineHeight: 1.5 }}
         >
           {skipReason}
         </p>
       )}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px', fontSize: '12px' }}>
         <div>
-          <div style={{ color: '#64748b', marginBottom: '2px' }}>Type</div>
-          <div style={{ color: '#cbd5e1' }}>
+          <div style={{ color: '#667085', marginBottom: '2px' }}>Type</div>
+          <div style={{ color: '#344054' }}>
             {doc.document_type ? doc.document_type.replace(/_/g, ' ') : '—'}
           </div>
         </div>
         <div>
-          <div style={{ color: '#64748b', marginBottom: '2px' }}>Quality</div>
-          <div style={{ color: '#cbd5e1' }}>{doc.quality ? doc.quality.replace(/_/g, ' ') : '—'}</div>
+          <div style={{ color: '#667085', marginBottom: '2px' }}>Quality</div>
+          <div style={{ color: '#344054' }}>{doc.quality ? doc.quality.replace(/_/g, ' ') : '—'}</div>
         </div>
         <div>
-          <div style={{ color: '#64748b', marginBottom: '2px' }}>Patient</div>
-          <div style={{ color: '#cbd5e1' }}>{doc.patient_name || '—'}</div>
+          <div style={{ color: '#667085', marginBottom: '2px' }}>Patient</div>
+          <div style={{ color: '#344054' }}>{doc.patient_name || '—'}</div>
         </div>
         <div>
-          <div style={{ color: '#64748b', marginBottom: '2px' }}>Confidence</div>
-          <div style={{ color: '#cbd5e1' }}>
+          <div style={{ color: '#667085', marginBottom: '2px' }}>Confidence</div>
+          <div style={{ color: '#344054' }}>
             {doc.confidence != null ? doc.confidence.toFixed(2) : '—'}
           </div>
         </div>
@@ -338,7 +338,7 @@ function DocumentCard({
             style={{
               background: 'none',
               border: 'none',
-              color: '#a5b4fc',
+              color: '#0072BC',
               fontSize: '12px',
               fontWeight: 600,
               cursor: 'pointer',
@@ -354,7 +354,7 @@ function DocumentCard({
       {!doc.extraction && extractionFailureReason && (
         <p
           data-testid="extraction-failure-reason"
-          style={{ margin: '10px 0 0', fontSize: '11px', color: '#fca5a5', lineHeight: 1.5 }}
+          style={{ margin: '10px 0 0', fontSize: '11px', color: '#D93036', lineHeight: 1.5 }}
         >
           ⚠ Extraction failed for this document: {extractionFailureReason}
         </p>
@@ -367,10 +367,10 @@ function DocList({ title, items }: { title: string; items: string[] }) {
   if (items.length === 0) return null
   return (
     <div style={{ marginBottom: '10px' }}>
-      <div style={{ fontSize: '11px', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px' }}>
+      <div style={{ fontSize: '11px', color: '#667085', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px' }}>
         {title}
       </div>
-      <ul style={{ margin: 0, paddingLeft: '18px', color: '#cbd5e1', fontSize: '13px' }}>
+      <ul style={{ margin: 0, paddingLeft: '18px', color: '#344054', fontSize: '13px' }}>
         {items.map((item, idx) => (
           <li key={`${item}-${idx}`}>{item.replace(/_/g, ' ')}</li>
         ))}
@@ -380,18 +380,18 @@ function DocList({ title, items }: { title: string; items: string[] }) {
 }
 
 const RULE_STATUS_STYLE: Record<PolicyRuleStatus, { fg: string; icon: string }> = {
-  PASSED: { fg: '#86efac', icon: '✓' },
-  FAILED: { fg: '#fca5a5', icon: '✕' },
-  WARNING: { fg: '#fcd34d', icon: '⚠' },
-  NOT_APPLICABLE: { fg: '#64748b', icon: '○' },
+  PASSED: { fg: '#129E69', icon: '✓' },
+  FAILED: { fg: '#D93036', icon: '✕' },
+  WARNING: { fg: '#B26A00', icon: '⚠' },
+  NOT_APPLICABLE: { fg: '#667085', icon: '○' },
 }
 
 function Badge({ text, tone }: { text: string; tone: 'good' | 'bad' | 'neutral' | 'warn' }) {
   const colors = {
-    good: { bg: 'rgba(34,197,94,0.12)', fg: '#86efac', border: 'rgba(34,197,94,0.3)' },
-    bad: { bg: 'rgba(239,68,68,0.12)', fg: '#fca5a5', border: 'rgba(239,68,68,0.3)' },
-    warn: { bg: 'rgba(245,158,11,0.12)', fg: '#fcd34d', border: 'rgba(245,158,11,0.3)' },
-    neutral: { bg: 'rgba(100,116,139,0.12)', fg: '#94a3b8', border: 'rgba(100,116,139,0.3)' },
+    good: { bg: 'rgba(34,197,94,0.12)', fg: '#129E69', border: 'rgba(34,197,94,0.3)' },
+    bad: { bg: 'rgba(239,68,68,0.12)', fg: '#D93036', border: 'rgba(239,68,68,0.3)' },
+    warn: { bg: 'rgba(245,158,11,0.12)', fg: '#B26A00', border: 'rgba(245,158,11,0.3)' },
+    neutral: { bg: 'rgba(100,116,139,0.12)', fg: '#667085', border: 'rgba(100,116,139,0.3)' },
   }[tone]
   return (
     <span
@@ -428,20 +428,20 @@ function PolicySection({ result }: { result: PolicyEvaluationResult }) {
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px', fontSize: '12px', marginBottom: '14px' }}>
         <div>
-          <div style={{ color: '#64748b', marginBottom: '2px' }}>Sub-limit</div>
-          <div style={{ color: '#cbd5e1' }}>{fmtAmount(result.sub_limit)}</div>
+          <div style={{ color: '#667085', marginBottom: '2px' }}>Sub-limit</div>
+          <div style={{ color: '#344054' }}>{fmtAmount(result.sub_limit)}</div>
         </div>
         <div>
-          <div style={{ color: '#64748b', marginBottom: '2px' }}>Per-Claim Limit</div>
-          <div style={{ color: '#cbd5e1' }}>{fmtAmount(result.per_claim_limit)}</div>
+          <div style={{ color: '#667085', marginBottom: '2px' }}>Per-Claim Limit</div>
+          <div style={{ color: '#344054' }}>{fmtAmount(result.per_claim_limit)}</div>
         </div>
         <div>
-          <div style={{ color: '#64748b', marginBottom: '2px' }}>Copay</div>
-          <div style={{ color: '#cbd5e1' }}>{result.copay_percent}%</div>
+          <div style={{ color: '#667085', marginBottom: '2px' }}>Copay</div>
+          <div style={{ color: '#344054' }}>{result.copay_percent}%</div>
         </div>
         <div>
-          <div style={{ color: '#64748b', marginBottom: '2px' }}>Network Discount</div>
-          <div style={{ color: '#cbd5e1' }}>{result.network_discount_percent}%</div>
+          <div style={{ color: '#667085', marginBottom: '2px' }}>Network Discount</div>
+          <div style={{ color: '#344054' }}>{result.network_discount_percent}%</div>
         </div>
       </div>
 
@@ -449,7 +449,7 @@ function PolicySection({ result }: { result: PolicyEvaluationResult }) {
         type="button"
         data-testid="toggle-policy-rules"
         onClick={() => setExpanded(v => !v)}
-        style={{ background: 'none', border: 'none', color: '#a5b4fc', fontSize: '12px', fontWeight: 600, cursor: 'pointer', padding: 0 }}
+        style={{ background: 'none', border: 'none', color: '#0072BC', fontSize: '12px', fontWeight: 600, cursor: 'pointer', padding: 0 }}
       >
         {expanded ? '▾' : '▸'} Rules checked ({result.passed_rules.length} passed, {result.failed_rules.length} failed)
       </button>
@@ -458,10 +458,10 @@ function PolicySection({ result }: { result: PolicyEvaluationResult }) {
           {result.findings.map((f, i) => {
             const s = RULE_STATUS_STYLE[f.status]
             return (
-              <div key={`${f.rule}-${i}`} style={{ fontSize: '12px', color: '#cbd5e1' }}>
+              <div key={`${f.rule}-${i}`} style={{ fontSize: '12px', color: '#344054' }}>
                 <span style={{ color: s.fg }}>{s.icon}</span>{' '}
                 <strong>{f.rule.replace(/_/g, ' ')}</strong>
-                <span style={{ color: '#64748b' }}> — {f.evidence}</span>
+                <span style={{ color: '#667085' }}> — {f.evidence}</span>
               </div>
             )
           })}
@@ -485,8 +485,8 @@ function FinancialSection({ result }: { result: FinancialCalculationResult }) {
           ['Payable', result.payable_amount],
         ].map(([label, value]) => (
           <div key={label as string}>
-            <div style={{ color: '#64748b', fontSize: '11px', textTransform: 'uppercase', marginBottom: '4px' }}>{label}</div>
-            <div style={{ color: label === 'Payable' ? '#86efac' : '#e2e8f0', fontSize: '18px', fontWeight: 700 }}>
+            <div style={{ color: '#667085', fontSize: '11px', textTransform: 'uppercase', marginBottom: '4px' }}>{label}</div>
+            <div style={{ color: label === 'Payable' ? '#129E69' : '#101828', fontSize: '18px', fontWeight: 700 }}>
               {fmtAmount(value as number)}
             </div>
           </div>
@@ -495,7 +495,7 @@ function FinancialSection({ result }: { result: FinancialCalculationResult }) {
       {result.warnings.length > 0 && (
         <div style={{ background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: '6px', padding: '8px 10px', marginBottom: '10px' }}>
           {result.warnings.map((w, i) => (
-            <div key={i} data-testid="financial-warning" style={{ fontSize: '12px', color: '#fcd34d' }}>⚠ {w}</div>
+            <div key={i} data-testid="financial-warning" style={{ fontSize: '12px', color: '#B26A00' }}>⚠ {w}</div>
           ))}
         </div>
       )}
@@ -503,12 +503,12 @@ function FinancialSection({ result }: { result: FinancialCalculationResult }) {
         type="button"
         data-testid="toggle-financial-steps"
         onClick={() => setExpanded(v => !v)}
-        style={{ background: 'none', border: 'none', color: '#a5b4fc', fontSize: '12px', fontWeight: 600, cursor: 'pointer', padding: 0 }}
+        style={{ background: 'none', border: 'none', color: '#0072BC', fontSize: '12px', fontWeight: 600, cursor: 'pointer', padding: 0 }}
       >
         {expanded ? '▾' : '▸'} Calculation steps
       </button>
       {expanded && (
-        <ol data-testid="financial-steps-list" style={{ margin: '10px 0 0', paddingLeft: '18px', color: '#cbd5e1', fontSize: '12px' }}>
+        <ol data-testid="financial-steps-list" style={{ margin: '10px 0 0', paddingLeft: '18px', color: '#344054', fontSize: '12px' }}>
           {result.calculation_steps.map((step, i) => (
             <li key={i} style={{ marginBottom: '4px' }}>{step}</li>
           ))}
@@ -531,20 +531,20 @@ function FraudSection({ result }: { result: FraudAnalysisResult }) {
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px', fontSize: '12px', marginBottom: '14px' }}>
         <div>
-          <div style={{ color: '#64748b', marginBottom: '2px' }}>Same-Day Claims</div>
-          <div style={{ color: '#cbd5e1' }}>{result.same_day_claim_count}</div>
+          <div style={{ color: '#667085', marginBottom: '2px' }}>Same-Day Claims</div>
+          <div style={{ color: '#344054' }}>{result.same_day_claim_count}</div>
         </div>
         <div>
-          <div style={{ color: '#64748b', marginBottom: '2px' }}>Monthly Claims</div>
-          <div style={{ color: '#cbd5e1' }}>{result.monthly_claim_count}</div>
+          <div style={{ color: '#667085', marginBottom: '2px' }}>Monthly Claims</div>
+          <div style={{ color: '#344054' }}>{result.monthly_claim_count}</div>
         </div>
       </div>
       {result.flags.length > 0 && (
         <div data-testid="fraud-flags" style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
           {result.flags.map((f, i) => (
-            <div key={i} style={{ fontSize: '12px', color: '#fecaca' }}>
+            <div key={i} style={{ fontSize: '12px', color: '#B42318' }}>
               ⚠ <strong>{f.code.replace(/_/g, ' ')}</strong>
-              <span style={{ color: '#94a3b8' }}> — {f.message}</span>
+              <span style={{ color: '#667085' }}> — {f.message}</span>
             </div>
           ))}
         </div>
@@ -554,11 +554,11 @@ function FraudSection({ result }: { result: FraudAnalysisResult }) {
 }
 
 const DECISION_STYLE: Record<DecisionType, { bg: string; fg: string; border: string; label: string; icon: string }> = {
-  APPROVED: { bg: 'rgba(34,197,94,0.14)', fg: '#86efac', border: 'rgba(34,197,94,0.4)', label: 'Approved', icon: '✓' },
-  PARTIAL: { bg: 'rgba(245,158,11,0.14)', fg: '#fcd34d', border: 'rgba(245,158,11,0.4)', label: 'Partially Approved', icon: '◐' },
-  REJECTED: { bg: 'rgba(239,68,68,0.14)', fg: '#fca5a5', border: 'rgba(239,68,68,0.4)', label: 'Rejected', icon: '✕' },
-  MANUAL_REVIEW: { bg: 'rgba(168,85,247,0.14)', fg: '#d8b4fe', border: 'rgba(168,85,247,0.4)', label: 'Manual Review', icon: '⧗' },
-  PENDING: { bg: 'rgba(100,116,139,0.14)', fg: '#94a3b8', border: 'rgba(100,116,139,0.4)', label: 'Pending', icon: '○' },
+  APPROVED: { bg: 'rgba(34,197,94,0.14)', fg: '#129E69', border: 'rgba(34,197,94,0.4)', label: 'Approved', icon: '✓' },
+  PARTIAL: { bg: 'rgba(245,158,11,0.14)', fg: '#B26A00', border: 'rgba(245,158,11,0.4)', label: 'Partially Approved', icon: '◐' },
+  REJECTED: { bg: 'rgba(239,68,68,0.14)', fg: '#D93036', border: 'rgba(239,68,68,0.4)', label: 'Rejected', icon: '✕' },
+  MANUAL_REVIEW: { bg: 'rgba(168,85,247,0.14)', fg: '#0072BC', border: 'rgba(168,85,247,0.4)', label: 'Manual Review', icon: '⧗' },
+  PENDING: { bg: 'rgba(100,116,139,0.14)', fg: '#667085', border: 'rgba(100,116,139,0.4)', label: 'Pending', icon: '○' },
 }
 
 /**
@@ -583,7 +583,7 @@ function DecisionSection({ decision }: { decision: ClaimDecision }) {
     <div style={{ ...CARD, background: style.bg, borderColor: style.border, borderWidth: '2px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px', marginBottom: '18px' }}>
         <div>
-          <div style={{ fontSize: '11px', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px', fontWeight: 700 }}>
+          <div style={{ fontSize: '11px', color: '#667085', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px', fontWeight: 700 }}>
             Decision
           </div>
           <div style={{ fontSize: '30px', fontWeight: 800, color: style.fg, display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -593,20 +593,20 @@ function DecisionSection({ decision }: { decision: ClaimDecision }) {
         </div>
         <div style={{ display: 'flex', gap: '28px', flexWrap: 'wrap' }}>
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: '11px', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>Claimed Amount</div>
-            <div data-testid="decision-claimed-amount" style={{ fontSize: '22px', fontWeight: 700, color: '#e2e8f0' }}>
+            <div style={{ fontSize: '11px', color: '#667085', textTransform: 'uppercase', marginBottom: '4px' }}>Claimed Amount</div>
+            <div data-testid="decision-claimed-amount" style={{ fontSize: '22px', fontWeight: 700, color: '#101828' }}>
               {fmtAmount(decision.claimed_amount)}
             </div>
           </div>
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: '11px', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>Approved Amount</div>
-            <div data-testid="decision-approved-amount" style={{ fontSize: '22px', fontWeight: 700, color: '#f1f5f9' }}>
+            <div style={{ fontSize: '11px', color: '#667085', textTransform: 'uppercase', marginBottom: '4px' }}>Approved Amount</div>
+            <div data-testid="decision-approved-amount" style={{ fontSize: '22px', fontWeight: 700, color: '#101828' }}>
               {fmtAmount(decision.approved_amount)}
             </div>
           </div>
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: '11px', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>Confidence</div>
-            <div data-testid="decision-confidence" style={{ fontSize: '22px', fontWeight: 700, color: '#f1f5f9' }}>
+            <div style={{ fontSize: '11px', color: '#667085', textTransform: 'uppercase', marginBottom: '4px' }}>Confidence</div>
+            <div data-testid="decision-confidence" style={{ fontSize: '22px', fontWeight: 700, color: '#101828' }}>
               {Math.round(decision.confidence_score * 100)}%
             </div>
           </div>
@@ -636,10 +636,10 @@ function DecisionSection({ decision }: { decision: ClaimDecision }) {
 
       {decision.member_facing_message && (
         <div style={{ marginBottom: '16px' }}>
-          <div style={{ fontSize: '11px', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '6px', fontWeight: 700 }}>
+          <div style={{ fontSize: '11px', color: '#667085', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '6px', fontWeight: 700 }}>
             What this means for you
           </div>
-          <p data-testid="decision-member-message" style={{ margin: 0, color: '#e2e8f0', fontSize: '14px', lineHeight: 1.6 }}>
+          <p data-testid="decision-member-message" style={{ margin: 0, color: '#101828', fontSize: '14px', lineHeight: 1.6 }}>
             {decision.member_facing_message}
           </p>
         </div>
@@ -647,10 +647,10 @@ function DecisionSection({ decision }: { decision: ClaimDecision }) {
 
       {detail && detail.key_reasons.length > 0 && (
         <div style={{ marginBottom: '16px' }}>
-          <div style={{ fontSize: '11px', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '6px', fontWeight: 700 }}>
+          <div style={{ fontSize: '11px', color: '#667085', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '6px', fontWeight: 700 }}>
             Key Reasons
           </div>
-          <ul style={{ margin: 0, paddingLeft: '18px', color: '#cbd5e1', fontSize: '13px' }}>
+          <ul style={{ margin: 0, paddingLeft: '18px', color: '#344054', fontSize: '13px' }}>
             {detail.key_reasons.map((r, i) => (
               <li key={i}>{r.replace(/_/g, ' ')}</li>
             ))}
@@ -660,17 +660,17 @@ function DecisionSection({ decision }: { decision: ClaimDecision }) {
 
       {detail && detail.next_action && (
         <div style={{ marginBottom: '16px' }}>
-          <div style={{ fontSize: '11px', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '6px', fontWeight: 700 }}>
+          <div style={{ fontSize: '11px', color: '#667085', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '6px', fontWeight: 700 }}>
             Next Action
           </div>
-          <p style={{ margin: 0, color: '#e2e8f0', fontSize: '13px' }}>{detail.next_action}</p>
+          <p style={{ margin: 0, color: '#101828', fontSize: '13px' }}>{detail.next_action}</p>
         </div>
       )}
 
       {detail && detail.warnings.length > 0 && (
         <div style={{ background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: '6px', padding: '8px 10px', marginBottom: '16px' }}>
           {detail.warnings.map((w, i) => (
-            <div key={i} style={{ fontSize: '12px', color: '#fcd34d' }}>⚠ {w}</div>
+            <div key={i} style={{ fontSize: '12px', color: '#B26A00' }}>⚠ {w}</div>
           ))}
         </div>
       )}
@@ -679,16 +679,16 @@ function DecisionSection({ decision }: { decision: ClaimDecision }) {
         type="button"
         data-testid="toggle-operations-explanation"
         onClick={() => setShowOperations(v => !v)}
-        style={{ background: 'none', border: 'none', color: '#a5b4fc', fontSize: '12px', fontWeight: 600, cursor: 'pointer', padding: 0 }}
+        style={{ background: 'none', border: 'none', color: '#0072BC', fontSize: '12px', fontWeight: 600, cursor: 'pointer', padding: 0 }}
       >
         {showOperations ? '▾' : '▸'} Operations explanation
       </button>
       {showOperations && (
-        <div data-testid="decision-operations-detail" style={{ marginTop: '12px', fontSize: '13px', color: '#cbd5e1', lineHeight: 1.6 }}>
+        <div data-testid="decision-operations-detail" style={{ marginTop: '12px', fontSize: '13px', color: '#344054', lineHeight: 1.6 }}>
           <p style={{ margin: '0 0 10px' }}>{decision.explanation ?? detail?.operations_summary}</p>
           {detail && detail.policy_findings.length > 0 && (
             <>
-              <div style={{ fontSize: '11px', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>Policy findings referenced</div>
+              <div style={{ fontSize: '11px', color: '#667085', textTransform: 'uppercase', marginBottom: '4px' }}>Policy findings referenced</div>
               <ul style={{ margin: '0 0 10px', paddingLeft: '18px' }}>
                 {detail.policy_findings.map((f, i) => <li key={i}>{f}</li>)}
               </ul>
@@ -696,14 +696,14 @@ function DecisionSection({ decision }: { decision: ClaimDecision }) {
           )}
           {detail && detail.deductions.length > 0 && (
             <>
-              <div style={{ fontSize: '11px', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>Deductions</div>
+              <div style={{ fontSize: '11px', color: '#667085', textTransform: 'uppercase', marginBottom: '4px' }}>Deductions</div>
               <ul style={{ margin: '0 0 10px', paddingLeft: '18px' }}>
                 {detail.deductions.map((d, i) => <li key={i}>{d}</li>)}
               </ul>
             </>
           )}
           {decision.degraded_components.length > 0 && (
-            <p style={{ margin: 0, color: '#fcd34d' }}>
+            <p style={{ margin: 0, color: '#B26A00' }}>
               ⚠ Degraded components: {decision.degraded_components.join(', ')}
             </p>
           )}
@@ -742,16 +742,16 @@ export function ClaimDetail() {
   }, [claimId])
 
   if (loading) {
-    return <div style={{ padding: '40px 0', color: '#64748b' }}>Loading claim…</div>
+    return <div style={{ padding: '40px 0', color: '#667085' }}>Loading claim…</div>
   }
 
   if (error || !claim) {
     return (
       <div style={{ padding: '40px 0' }}>
         <div style={{ ...CARD, borderColor: 'rgba(239,68,68,0.3)' }}>
-          <strong style={{ color: '#fca5a5' }}>⚠ {error ?? 'Claim not found.'}</strong>
+          <strong style={{ color: '#D93036' }}>⚠ {error ?? 'Claim not found.'}</strong>
           <p style={{ marginTop: '10px' }}>
-            <Link to="/claims/new" style={{ color: '#a5b4fc' }}>
+            <Link to="/claims/new" style={{ color: '#0072BC' }}>
               Submit a new claim
             </Link>
           </p>
@@ -771,10 +771,10 @@ export function ClaimDetail() {
     <div style={{ padding: '40px 0' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px' }}>
         <div>
-          <h1 style={{ margin: '0 0 6px', fontSize: '22px', fontWeight: 700, color: '#f1f5f9' }}>
+          <h1 style={{ margin: '0 0 6px', fontSize: '22px', fontWeight: 700, color: '#101828' }}>
             {claim.claim_id}
           </h1>
-          <p style={{ margin: 0, color: '#64748b', fontSize: '13px' }}>
+          <p style={{ margin: 0, color: '#667085', fontSize: '13px' }}>
             {claim.claim_category.replace(/_/g, ' ')} · Member {claim.member_id} · {fmtAmount(claim.claimed_amount)} claimed
           </p>
         </div>
@@ -791,10 +791,10 @@ export function ClaimDetail() {
             borderColor: 'rgba(239, 68, 68, 0.3)',
           }}
         >
-          <h2 style={{ margin: '0 0 12px', fontSize: '15px', fontWeight: 700, color: '#fca5a5' }}>
+          <h2 style={{ margin: '0 0 12px', fontSize: '15px', fontWeight: 700, color: '#D93036' }}>
             ⚠ Document Problem
           </h2>
-          <p style={{ margin: '0 0 16px', color: '#fecaca', fontSize: '14px', lineHeight: 1.6 }}>
+          <p style={{ margin: '0 0 16px', color: '#B42318', fontSize: '14px', lineHeight: 1.6 }}>
             {claim.user_message}
           </p>
           {dvr && (
@@ -805,11 +805,11 @@ export function ClaimDetail() {
           )}
           {cdvr && Object.keys(cdvr.patient_names).length > 0 && (
             <div style={{ marginTop: '8px' }}>
-              <div style={{ fontSize: '11px', color: '#64748b', textTransform: 'uppercase', marginBottom: '6px' }}>
+              <div style={{ fontSize: '11px', color: '#667085', textTransform: 'uppercase', marginBottom: '6px' }}>
                 Patient names found
               </div>
               {Object.entries(cdvr.patient_names).map(([doc, name]) => (
-                <div key={doc} style={{ fontSize: '13px', color: '#fecaca' }}>
+                <div key={doc} style={{ fontSize: '13px', color: '#B42318' }}>
                   {doc}: <strong>{name}</strong>
                 </div>
               ))}
@@ -820,12 +820,12 @@ export function ClaimDetail() {
 
       {!hasProblem && claim.user_message && !claim.decision && (
         <div style={{ ...CARD, background: 'rgba(34, 197, 94, 0.08)', borderColor: 'rgba(34, 197, 94, 0.3)' }}>
-          <p style={{ margin: 0, color: '#bbf7d0', fontSize: '14px' }}>✓ {claim.user_message}</p>
+          <p style={{ margin: 0, color: '#0E7A52', fontSize: '14px' }}>✓ {claim.user_message}</p>
         </div>
       )}
 
       <div style={CARD}>
-        <h2 style={{ margin: '0 0 16px', fontSize: '15px', fontWeight: 600, color: '#e2e8f0' }}>
+        <h2 style={{ margin: '0 0 16px', fontSize: '15px', fontWeight: 600, color: '#101828' }}>
           Documents
         </h2>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -841,7 +841,7 @@ export function ClaimDetail() {
       </div>
 
       <div style={CARD}>
-        <h2 style={{ margin: '0 0 16px', fontSize: '15px', fontWeight: 600, color: '#e2e8f0' }}>
+        <h2 style={{ margin: '0 0 16px', fontSize: '15px', fontWeight: 600, color: '#101828' }}>
           Processing Pipeline
         </h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px' }}>
@@ -861,7 +861,7 @@ export function ClaimDetail() {
 
       {claim.policy_evaluation_result && (
         <div style={CARD}>
-          <h2 style={{ margin: '0 0 16px', fontSize: '15px', fontWeight: 600, color: '#e2e8f0' }}>
+          <h2 style={{ margin: '0 0 16px', fontSize: '15px', fontWeight: 600, color: '#101828' }}>
             Policy Evaluation
           </h2>
           <PolicySection result={claim.policy_evaluation_result} />
@@ -870,7 +870,7 @@ export function ClaimDetail() {
 
       {claim.financial_calculation_result && (
         <div style={CARD}>
-          <h2 style={{ margin: '0 0 16px', fontSize: '15px', fontWeight: 600, color: '#e2e8f0' }}>
+          <h2 style={{ margin: '0 0 16px', fontSize: '15px', fontWeight: 600, color: '#101828' }}>
             Financial Calculation
           </h2>
           <FinancialSection result={claim.financial_calculation_result} />
@@ -879,7 +879,7 @@ export function ClaimDetail() {
 
       {claim.fraud_analysis_result && (
         <div style={CARD}>
-          <h2 style={{ margin: '0 0 16px', fontSize: '15px', fontWeight: 600, color: '#e2e8f0' }}>
+          <h2 style={{ margin: '0 0 16px', fontSize: '15px', fontWeight: 600, color: '#101828' }}>
             Fraud Analysis
           </h2>
           <FraudSection result={claim.fraud_analysis_result} />
@@ -887,11 +887,11 @@ export function ClaimDetail() {
       )}
 
       <div style={CARD}>
-        <h2 style={{ margin: '0 0 16px', fontSize: '15px', fontWeight: 600, color: '#e2e8f0' }}>
+        <h2 style={{ margin: '0 0 16px', fontSize: '15px', fontWeight: 600, color: '#101828' }}>
           Trace
         </h2>
         {traceLoading && events.length === 0 ? (
-          <p style={{ color: '#64748b', fontSize: '13px' }}>Loading trace…</p>
+          <p style={{ color: '#667085', fontSize: '13px' }}>Loading trace…</p>
         ) : (
           <TraceViewer events={events} />
         )}
@@ -910,21 +910,21 @@ function StageCard({
   note?: string
 }) {
   const icon = passed === undefined ? '○' : passed ? '✓' : '✕'
-  const color = passed === undefined ? '#64748b' : passed ? '#86efac' : '#fca5a5'
+  const color = passed === undefined ? '#667085' : passed ? '#129E69' : '#D93036'
   return (
     <div
       style={{
-        background: 'rgba(15, 23, 42, 0.5)',
-        border: '1px solid rgba(51, 65, 85, 0.6)',
+        background: '#FFFFFF',
+        border: '1px solid #E4EAF0',
         borderRadius: '10px',
         padding: '14px',
         textAlign: 'center',
       }}
     >
       <div style={{ fontSize: '20px', color, marginBottom: '6px' }}>{icon}</div>
-      <div style={{ fontSize: '12px', color: '#cbd5e1', fontWeight: 600 }}>{label}</div>
+      <div style={{ fontSize: '12px', color: '#344054', fontWeight: 600 }}>{label}</div>
       {note && (
-        <div style={{ fontSize: '11px', color: '#64748b', marginTop: '4px' }}>
+        <div style={{ fontSize: '11px', color: '#667085', marginTop: '4px' }}>
           {note.replace(/_/g, ' ')}
         </div>
       )}

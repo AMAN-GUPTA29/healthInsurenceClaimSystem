@@ -92,8 +92,51 @@ export interface ChatReply {
   urgent?: boolean
 }
 
+export interface YearUsage {
+  policy_year: string
+  start: string
+  end: string
+  claims: number
+  used: string
+  pending_review: string
+  annual_limit: string | null
+  remaining: string | null
+}
+
+/** GET /api/v1/members/{id}/claims-summary — computed on the server, never by the AI. */
+export interface MemberClaimsSummary {
+  member_id: string
+  as_of: string
+  total_claims: number
+  approved: number
+  partially_approved: number
+  rejected: number
+  under_review: number
+  stopped: number
+  total_claimed: string
+  total_approved: string
+  current_year: YearUsage
+  current_year_by_category: Array<{ category: ClaimCategory; claims: number; used: string; sub_limit: string | null }>
+  years_with_claims: YearUsage[]
+  recent_claims: Array<{
+    claim_id: string
+    treatment_date: string
+    category: ClaimCategory
+    claimed_amount: string
+    decision: string | null
+    status: string
+    approved_amount: string | null
+  }>
+  per_claim_limit: string | null
+}
+
 export const assistantApi = {
-  chat: async (body: { message: string; history: ChatTurn[]; draft: ChatDraft; today: string }): Promise<ChatReply> =>
+  claimsSummary: async (memberId: string): Promise<MemberClaimsSummary> =>
+    parse<MemberClaimsSummary>(
+      await send(`${API_BASE_URL}/api/v1/members/${encodeURIComponent(memberId.trim())}/claims-summary`)
+    ),
+  /** member_id is used only by the backend to look up the member's claims; it is never sent to the AI. */
+  chat: async (body: { message: string; history: ChatTurn[]; draft: ChatDraft; today: string; member_id?: string }): Promise<ChatReply> =>
     parse<ChatReply>(
       await send(`${API_BASE_URL}/api/v1/assistant/chat`, {
         method: 'POST',

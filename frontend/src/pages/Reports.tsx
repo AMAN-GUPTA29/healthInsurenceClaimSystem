@@ -9,11 +9,12 @@
 
 import { Link } from 'react-router-dom'
 import { useEvaluation } from '../hooks/useEvaluation'
+import { CategoryIcon } from '../assistant/components/Icons'
 import type { EvalCaseResult } from '../types'
 
 const CARD: React.CSSProperties = {
-  background: 'rgba(30, 41, 59, 0.6)',
-  border: '1px solid rgba(51, 65, 85, 0.5)',
+  background: '#F7F9FC',
+  border: '1px solid #E4EAF0',
   borderRadius: '16px',
   padding: '28px',
   backdropFilter: 'blur(8px)',
@@ -30,7 +31,7 @@ function ResultPill({ passed }: { passed: boolean }) {
     <span
       style={{
         background: passed ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.15)',
-        color: passed ? '#86efac' : '#fca5a5',
+        color: passed ? '#129E69' : '#D93036',
         borderRadius: '6px',
         padding: '4px 12px',
         fontSize: '12px',
@@ -59,18 +60,18 @@ const COVERAGE_ITEMS = [
  */
 function MethodologyNote() {
   return (
-    <div style={{ ...CARD, background: 'rgba(99,102,241,0.06)', borderColor: 'rgba(99,102,241,0.25)' }}>
+    <div style={{ ...CARD, background: 'rgba(0, 186, 242, 0.06)', borderColor: 'rgba(0, 186, 242, 0.25)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '10px' }}>
-        <span style={{ fontSize: '18px' }} aria-hidden="true">🧪</span>
-        <h2 style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: '#e2e8f0' }}>
+        <span style={{ color: '#0072BC', display: 'inline-flex' }} aria-hidden="true"><CategoryIcon value="DIAGNOSTIC" size={18} /></span>
+        <h2 style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: '#101828' }}>
           Official Deterministic Evaluation
         </h2>
         <span
           style={{
             marginLeft: 'auto',
-            background: 'rgba(99,102,241,0.15)',
-            color: '#a5b4fc',
-            border: '1px solid rgba(99,102,241,0.3)',
+            background: 'rgba(0, 186, 242, 0.15)',
+            color: '#0072BC',
+            border: '1px solid rgba(0, 186, 242, 0.3)',
             borderRadius: '6px',
             padding: '4px 10px',
             fontSize: '11px',
@@ -81,14 +82,14 @@ function MethodologyNote() {
           Deterministic benchmark — no live Gemini calls
         </span>
       </div>
-      <p style={{ margin: '0 0 14px', fontSize: '13px', color: '#94a3b8', lineHeight: 1.6 }}>
+      <p style={{ margin: '0 0 14px', fontSize: '13px', color: '#667085', lineHeight: 1.6 }}>
         Runs the 12 official cases from <code>test_cases.json</code> against the claims-processing
         pipeline using structured fixture data, not the generated PDF test documents — document
         verification and extraction are intentionally not part of this benchmark. It checks the
         system's deterministic decision logic below against each case's expected outcome, so
         results are exact and repeatable, unaffected by Gemini latency, API availability, or
         network/SSL issues. For real document upload and AI-assisted processing, use{' '}
-        <Link to="/claims/new" style={{ color: '#a5b4fc', fontWeight: 600 }}>Submit Claim</Link>.
+        <Link to="/claims/new" style={{ color: '#0072BC', fontWeight: 600 }}>Submit Claim</Link>.
       </p>
       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
         {COVERAGE_ITEMS.map(item => (
@@ -96,7 +97,7 @@ function MethodologyNote() {
             key={item}
             style={{
               background: 'rgba(34,197,94,0.1)',
-              color: '#86efac',
+              color: '#129E69',
               borderRadius: '6px',
               padding: '4px 10px',
               fontSize: '12px',
@@ -113,23 +114,23 @@ function MethodologyNote() {
 
 function CaseRow({ result }: { result: EvalCaseResult }) {
   return (
-    <tr data-testid="eval-case-row" style={{ borderTop: '1px solid rgba(51, 65, 85, 0.5)' }}>
+    <tr data-testid="eval-case-row" style={{ borderTop: '1px solid #E4EAF0' }}>
       <td style={{ padding: '12px 12px 12px 0' }}>
-        <div style={{ color: '#e2e8f0', fontWeight: 600 }}>{result.case_id}</div>
-        <div style={{ color: '#64748b', fontSize: '12px' }}>{result.case_name}</div>
+        <div style={{ color: '#101828', fontWeight: 600 }}>{result.case_id}</div>
+        <div style={{ color: '#667085', fontSize: '12px' }}>{result.case_name}</div>
       </td>
-      <td style={{ padding: '12px', color: '#cbd5e1' }}>{result.expected_decision ?? '—'}</td>
-      <td style={{ padding: '12px', color: '#cbd5e1' }}>{result.actual_decision ?? '—'}</td>
-      <td style={{ padding: '12px', color: '#cbd5e1', textAlign: 'right' }}>
+      <td style={{ padding: '12px', color: '#344054' }}>{result.expected_decision ?? '—'}</td>
+      <td style={{ padding: '12px', color: '#344054' }}>{result.actual_decision ?? '—'}</td>
+      <td style={{ padding: '12px', color: '#344054', textAlign: 'right' }}>
         {result.expected_approved_amount != null ? fmtAmount(result.expected_approved_amount) : '—'}
       </td>
-      <td style={{ padding: '12px', color: '#cbd5e1', textAlign: 'right' }}>
+      <td style={{ padding: '12px', color: '#344054', textAlign: 'right' }}>
         {result.actual_approved_amount != null ? fmtAmount(result.actual_approved_amount) : '—'}
       </td>
       <td style={{ padding: '12px' }}>
         <ResultPill passed={result.passed} />
         {!result.passed && result.reasons.length > 0 && (
-          <div style={{ color: '#fca5a5', fontSize: '11px', marginTop: '4px', maxWidth: '260px' }}>
+          <div style={{ color: '#D93036', fontSize: '11px', marginTop: '4px', maxWidth: '260px' }}>
             {result.reasons.join('; ')}
           </div>
         )}
@@ -145,10 +146,10 @@ export function Reports() {
     <div style={{ padding: '40px 0' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px' }}>
         <div>
-          <h1 style={{ margin: '0 0 6px', fontSize: '24px', fontWeight: 700, color: '#f1f5f9' }}>
+          <h1 style={{ margin: '0 0 6px', fontSize: '24px', fontWeight: 700, color: '#101828' }}>
             Official Evaluation Report
           </h1>
-          <p style={{ margin: 0, color: '#64748b', fontSize: '14px' }}>
+          <p style={{ margin: 0, color: '#667085', fontSize: '14px' }}>
             All 12 official test_cases.json cases, run through the real deterministic pipeline.
           </p>
         </div>
@@ -156,10 +157,10 @@ export function Reports() {
           onClick={refetch}
           disabled={loading}
           style={{
-            background: 'rgba(99, 102, 241, 0.15)',
-            border: '1px solid rgba(99, 102, 241, 0.3)',
+            background: 'rgba(0, 186, 242, 0.15)',
+            border: '1px solid rgba(0, 186, 242, 0.3)',
             borderRadius: '8px',
-            color: '#a5b4fc',
+            color: '#0072BC',
             padding: '8px 16px',
             cursor: loading ? 'not-allowed' : 'pointer',
             fontSize: '13px',
@@ -173,7 +174,7 @@ export function Reports() {
       <MethodologyNote />
 
       {loading && !report && (
-        <div style={{ ...CARD, textAlign: 'center', padding: '40px', color: '#64748b' }}>
+        <div style={{ ...CARD, textAlign: 'center', padding: '40px', color: '#667085' }}>
           <div style={{ fontSize: '28px', marginBottom: '8px' }}>⟳</div>
           Running all 12 official cases through the real pipeline...
         </div>
@@ -184,8 +185,8 @@ export function Reports() {
           data-testid="reports-error"
           style={{ ...CARD, background: 'rgba(239, 68, 68, 0.1)', borderColor: 'rgba(239, 68, 68, 0.3)' }}
         >
-          <strong style={{ color: '#fca5a5' }}>⚠ Unable to load the evaluation report. Please try again.</strong>
-          <p style={{ margin: '8px 0 0', fontSize: '13px', color: '#fca5a5', opacity: 0.8 }}>{error}</p>
+          <strong style={{ color: '#D93036' }}>⚠ Unable to load the evaluation report. Please try again.</strong>
+          <p style={{ margin: '8px 0 0', fontSize: '13px', color: '#D93036', opacity: 0.8 }}>{error}</p>
         </div>
       )}
 
@@ -204,22 +205,22 @@ export function Reports() {
             }}
           >
             <div>
-              <div style={{ fontSize: '11px', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' }}>
+              <div style={{ fontSize: '11px', color: '#667085', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' }}>
                 Evaluation Results
               </div>
-              <div style={{ fontSize: '36px', fontWeight: 800, color: report.all_passed ? '#86efac' : '#fca5a5' }}>
+              <div style={{ fontSize: '36px', fontWeight: 800, color: report.all_passed ? '#129E69' : '#D93036' }}>
                 {report.passed} / {report.total}
               </div>
             </div>
             <div>
-              <div style={{ fontSize: '11px', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' }}>
+              <div style={{ fontSize: '11px', color: '#667085', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' }}>
                 Decision Accuracy
               </div>
-              <div style={{ fontSize: '22px', fontWeight: 700, color: '#e2e8f0' }}>
+              <div style={{ fontSize: '22px', fontWeight: 700, color: '#101828' }}>
                 {Math.round((report.passed / report.total) * 100)}%
               </div>
             </div>
-            <div style={{ marginLeft: 'auto', fontSize: '14px', fontWeight: 700, color: report.all_passed ? '#86efac' : '#fca5a5' }}>
+            <div style={{ marginLeft: 'auto', fontSize: '14px', fontWeight: 700, color: report.all_passed ? '#129E69' : '#D93036' }}>
               {report.all_passed ? '✓ All cases pass' : `${report.total - report.passed} case(s) failing`}
             </div>
           </div>
@@ -228,7 +229,7 @@ export function Reports() {
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
                 <thead>
-                  <tr style={{ textAlign: 'left', color: '#64748b', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  <tr style={{ textAlign: 'left', color: '#667085', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                     <th style={{ padding: '0 12px 12px 0', fontWeight: 600 }}>Case</th>
                     <th style={{ padding: '0 12px 12px', fontWeight: 600 }}>Expected Decision</th>
                     <th style={{ padding: '0 12px 12px', fontWeight: 600 }}>Actual Decision</th>
@@ -244,7 +245,7 @@ export function Reports() {
                 </tbody>
               </table>
             </div>
-            <p style={{ margin: '16px 0 0', fontSize: '11px', color: '#64748b' }}>
+            <p style={{ margin: '16px 0 0', fontSize: '11px', color: '#667085' }}>
               TC001-TC003 stop before a decision by design (early document-problem
               detection) — "—" there means no decision was expected or produced,
               not a missing value.

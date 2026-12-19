@@ -22,11 +22,11 @@ const STATUS_ICON: Record<TraceEventType, string> = {
 }
 
 const STATUS_COLOR: Record<TraceEventType, { fg: string; bg: string; border: string }> = {
-  STARTED: { fg: '#a5b4fc', bg: 'rgba(99, 102, 241, 0.12)', border: 'rgba(99, 102, 241, 0.3)' },
-  COMPLETED: { fg: '#86efac', bg: 'rgba(34, 197, 94, 0.12)', border: 'rgba(34, 197, 94, 0.3)' },
-  FAILED: { fg: '#fca5a5', bg: 'rgba(239, 68, 68, 0.12)', border: 'rgba(239, 68, 68, 0.3)' },
-  WARNING: { fg: '#fcd34d', bg: 'rgba(245, 158, 11, 0.12)', border: 'rgba(245, 158, 11, 0.3)' },
-  SKIPPED: { fg: '#94a3b8', bg: 'rgba(100, 116, 139, 0.12)', border: 'rgba(100, 116, 139, 0.3)' },
+  STARTED: { fg: '#0072BC', bg: 'rgba(0, 186, 242, 0.12)', border: 'rgba(0, 186, 242, 0.3)' },
+  COMPLETED: { fg: '#129E69', bg: 'rgba(34, 197, 94, 0.12)', border: 'rgba(34, 197, 94, 0.3)' },
+  FAILED: { fg: '#D93036', bg: 'rgba(239, 68, 68, 0.12)', border: 'rgba(239, 68, 68, 0.3)' },
+  WARNING: { fg: '#B26A00', bg: 'rgba(245, 158, 11, 0.12)', border: 'rgba(245, 158, 11, 0.3)' },
+  SKIPPED: { fg: '#667085', bg: 'rgba(100, 116, 139, 0.12)', border: 'rgba(100, 116, 139, 0.3)' },
 }
 
 function componentLabel(component: string): string {
@@ -51,7 +51,7 @@ function ErrorDetails({ error }: { error: TraceErrorInfo }) {
       style={{
         marginTop: '6px',
         fontSize: '12px',
-        color: '#fca5a5',
+        color: '#D93036',
         background: 'rgba(239, 68, 68, 0.08)',
         border: '1px solid rgba(239, 68, 68, 0.2)',
         borderRadius: '6px',
@@ -86,9 +86,9 @@ function MetadataChips({ metadata }: { metadata: Record<string, unknown> }) {
           key={key}
           style={{
             fontSize: '11px',
-            color: '#94a3b8',
-            background: 'rgba(15, 23, 42, 0.6)',
-            border: '1px solid rgba(51, 65, 85, 0.7)',
+            color: '#667085',
+            background: '#FFFFFF',
+            border: '1px solid #E4EAF0',
             borderRadius: '5px',
             padding: '2px 8px',
           }}
@@ -111,7 +111,7 @@ function TraceEventRow({ event }: { event: TraceEvent }) {
         gap: '12px',
         padding: '12px 14px',
         borderRadius: '10px',
-        background: 'rgba(15, 23, 42, 0.5)',
+        background: '#FFFFFF',
         border: `1px solid ${color.border}`,
         borderLeft: `3px solid ${color.fg}`,
       }}
@@ -137,7 +137,7 @@ function TraceEventRow({ event }: { event: TraceEvent }) {
 
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' as const }}>
-          <span style={{ fontSize: '13px', fontWeight: 600, color: '#e2e8f0' }}>
+          <span style={{ fontSize: '13px', fontWeight: 600, color: '#101828' }}>
             {componentLabel(event.component)}
           </span>
           <span
@@ -155,17 +155,17 @@ function TraceEventRow({ event }: { event: TraceEvent }) {
           >
             {event.event_type}
           </span>
-          <span style={{ marginLeft: 'auto', fontSize: '11px', color: '#64748b' }}>
+          <span style={{ marginLeft: 'auto', fontSize: '11px', color: '#667085' }}>
             {formatTime(event.timestamp)}
           </span>
         </div>
 
         {event.message && (
-          <div style={{ fontSize: '12.5px', color: '#94a3b8', marginTop: '4px' }}>{event.message}</div>
+          <div style={{ fontSize: '12.5px', color: '#667085', marginTop: '4px' }}>{event.message}</div>
         )}
 
         {(event.duration_ms != null || event.confidence != null) && (
-          <div style={{ display: 'flex', gap: '12px', marginTop: '6px', fontSize: '11px', color: '#64748b' }}>
+          <div style={{ display: 'flex', gap: '12px', marginTop: '6px', fontSize: '11px', color: '#667085' }}>
             {event.duration_ms != null && <span>⏱ {event.duration_ms.toFixed(0)} ms</span>}
             {event.confidence != null && <span>◎ confidence {(event.confidence * 100).toFixed(0)}%</span>}
           </div>
@@ -194,8 +194,8 @@ export function TraceViewer({ events, emptyMessage = 'No trace events recorded y
           textAlign: 'center' as const,
           padding: '24px',
           fontSize: '13px',
-          color: '#64748b',
-          border: '1px dashed rgba(51, 65, 85, 0.8)',
+          color: '#667085',
+          border: '1px dashed #E4EAF0',
           borderRadius: '10px',
         }}
       >

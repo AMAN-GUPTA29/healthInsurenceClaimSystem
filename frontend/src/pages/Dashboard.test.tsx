@@ -61,7 +61,7 @@ describe('Dashboard', () => {
       expect(screen.getAllByText(new RegExp(stage)).length).toBeGreaterThanOrEqual(1)
     }
     // Every stage renders "Live" — none says Planned/Pending/Coming Soon.
-    expect(screen.getAllByText('✅ Live')).toHaveLength(10)
+    expect(screen.getAllByText('Live')).toHaveLength(10)
   })
 
   it('does not contain stale Phase 2A wording or "Planned"/"Pending" stage labels', () => {

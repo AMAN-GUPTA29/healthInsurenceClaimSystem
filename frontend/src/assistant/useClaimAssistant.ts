@@ -20,7 +20,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ClaimCategory, ClaimResponse } from '../types'
 import { APIClientError } from '../services/api'
-import { AssistantApiError, assistantApi, type ExtractResult } from './api'
+import { AssistantApiError, assistantApi, type ExtractResult, type MemberClaimsSummary } from './api'
 import { CATEGORIES, categoryLabel } from './categories'
 import { clearIdentity, loadIdentity, saveIdentity, type MemberIdentity } from './identity'
 import { EMERGENCY_NUMBER, PAYOUT_ETA } from './config'
@@ -35,7 +35,7 @@ function savedLine(d: { category?: ClaimCategory; date?: string; amount?: number
 }
 
 export type Step = 'category' | 'details' | 'documents' | 'reading' | 'need_info' | 'review' | 'submitting' | 'result'
-export type Widget = 'categories' | 'review' | 'result' | 'extract'
+export type Widget = 'categories' | 'review' | 'result' | 'extract' | 'summary'
 
 export interface ChatMessage {
   id: string
@@ -46,6 +46,7 @@ export interface ChatMessage {
   /** A small "Saved: …" line showing what the claim actually holds (not spoken). */
   saved?: boolean
   extract?: ExtractResult
+  summary?: MemberClaimsSummary
 }
 
 export interface Draft {
@@ -62,6 +63,8 @@ const MAX_BYTES = 10 * 1024 * 1024
 const SKIP = /\b(skip|don'?t know|not sure|pata nahi|nahi pata|read (it|the bill)|bill se|from (the )?bill|upload)\b/i
 const NEW_CLAIM = /\b(new claim|start over|naya claim|restart)\b/i
 const SWITCH = /\b(switch member|log ?out|change member)\b/i
+const MY_CLAIMS = /\b(my claims?|claims? (so far|till now|history|made)|how many claims|how much (is |do i have )?(left|remaining)|limit (left|remaining|used)|balance|kitna bacha|kitne claim|status of my (last )?claim)\b/i
+const PLAN_QUESTION = /\b(plans?|upgrade|add-?ons?|premium plan|plus plan|which polic(y|ies)|policies available|kaun sa plan)\b/i
 const URGENT = /(accident|emergency|injur|ambulance|bleeding|urgent|hadsa|haadsa|chot\b|हादसा|दुर्घटना|चोट|इमरजेंसी|एक्सीडेंट)/i
 
 let seq = 0
@@ -128,8 +131,8 @@ export function useClaimAssistant(mode: AssistantMode = 'guided') {
       setStep('category')
       say(
         mode === 'ai'
-          ? `Hi ${who.name.split(' ')[0]}! Ask me anything about policy ${who.policy_id}, or tell me what you'd like to claim for.`
-          : `Hi ${who.name.split(' ')[0]}! I'll help you file a claim under policy ${who.policy_id}. What would you like to claim for?`,
+          ? `Hi ${who.name.split(' ')[0]}, how can I help you today? Ask me anything about your policy ${who.policy_id}, or tell me what you'd like to claim for.`
+          : `Hi ${who.name.split(' ')[0]}, how can I help you today? I'll file your claim under policy ${who.policy_id} — what would you like to claim for?`,
         { widget: 'categories' }
       )
     },
@@ -241,6 +244,7 @@ export function useClaimAssistant(mode: AssistantMode = 'guided') {
             urgent: urgentRef.current,
           },
           today: todayIso(),
+          member_id: identity?.member_id,
         })
         if (res.action === 'new_claim' && identity) return greet(identity)
         if (res.urgent) setUrgent(true)
@@ -289,6 +293,13 @@ export function useClaimAssistant(mode: AssistantMode = 'guided') {
         return void sendToAi(text, history)
       }
 
+      if (MY_CLAIMS.test(text) && !/\d/.test(text)) {
+        void showMyClaimsRef.current(false)
+        return
+      }
+      if (PLAN_QUESTION.test(text) && !/\d/.test(text)) {
+        return say('Here I can only help you file a claim. For questions about plans, upgrades and what each one covers, switch to ✨ AI chat at the top — your claim so far isn’t affected.')
+      }
       if (!urgentRef.current && URGENT.test(text)) {
         setUrgent(true)
         say(
@@ -505,8 +516,33 @@ export function useClaimAssistant(mode: AssistantMode = 'guided') {
     [userSays, submit]
   )
 
+  // "My claims": numbers from GET /members/{id}/claims-summary (computed on the server).
+  const showMyClaims = useCallback(
+    async (fromButton = true) => {
+      if (!identity) return
+      if (fromButton) userSays('Show my claims')
+      try {
+        const summary = await assistantApi.claimsSummary(identity.member_id)
+        const y = summary.current_year
+        const pending = Number(y.pending_review) > 0 ? ` ${formatInr(y.pending_review)} is pending review.` : ''
+        const text = summary.total_claims
+          ? `You've made ${summary.total_claims} claim${summary.total_claims === 1 ? '' : 's'} so far. ` +
+            `This policy year (${y.policy_year}) you've used ${formatInr(y.used)} of your ${formatInr(y.annual_limit)} OPD limit — ` +
+            `${formatInr(y.remaining)} is left.${pending}`
+          : `You haven't made any claims yet — your full ${formatInr(y.annual_limit)} OPD limit for ${y.policy_year} is available.`
+        say(text, { widget: 'summary', summary })
+      } catch (e) {
+        say(`I couldn’t load your claims right now. ${errorText(e)}`, { tone: 'error' })
+      }
+    },
+    [identity, say, userSays]
+  )
+  const showMyClaimsRef = useRef(showMyClaims)
+  showMyClaimsRef.current = showMyClaims
+
   return {
     mode,
+    showMyClaims,
     urgent,
     identity, identityReady, loginError, messages, step, draft, files, result, busy,
     categories: CATEGORIES,

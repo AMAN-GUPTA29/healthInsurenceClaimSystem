@@ -12,14 +12,15 @@
 
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { IconFile } from '../assistant/components/Icons'
 import { claimsApi, APIClientError } from '../services/api'
 import type { ClaimCategory } from '../types'
 
 // ── Style Helpers (matches Dashboard.tsx's existing dark theme) ──────────────
 
 const CARD: React.CSSProperties = {
-  background: 'rgba(30, 41, 59, 0.6)',
-  border: '1px solid rgba(99, 102, 241, 0.2)',
+  background: '#F7F9FC',
+  border: '1px solid rgba(0, 186, 242, 0.2)',
   borderRadius: '16px',
   padding: '28px',
   backdropFilter: 'blur(8px)',
@@ -28,7 +29,7 @@ const CARD: React.CSSProperties = {
 const LABEL: React.CSSProperties = {
   display: 'block',
   fontSize: '12px',
-  color: '#94a3b8',
+  color: '#667085',
   marginBottom: '6px',
   fontWeight: 600,
   textTransform: 'uppercase',
@@ -37,11 +38,11 @@ const LABEL: React.CSSProperties = {
 
 const INPUT: React.CSSProperties = {
   width: '100%',
-  background: 'rgba(15, 23, 42, 0.7)',
-  border: '1px solid rgba(51, 65, 85, 0.8)',
+  background: '#FFFFFF',
+  border: '1px solid #E4EAF0',
   borderRadius: '8px',
   padding: '10px 12px',
-  color: '#e2e8f0',
+  color: '#101828',
   fontSize: '14px',
   outline: 'none',
 }
@@ -152,10 +153,10 @@ export function ClaimSubmission() {
   return (
     <div style={{ padding: '40px 0' }}>
       <div style={{ marginBottom: '32px' }}>
-        <h1 style={{ margin: '0 0 6px', fontSize: '24px', fontWeight: 700, color: '#f1f5f9' }}>
+        <h1 style={{ margin: '0 0 6px', fontSize: '24px', fontWeight: 700, color: '#101828' }}>
           Submit a Claim
         </h1>
-        <p style={{ margin: 0, color: '#64748b', fontSize: '14px' }}>
+        <p style={{ margin: 0, color: '#667085', fontSize: '14px' }}>
           Upload real PDF, JPEG, or PNG documents. The AI determines each
           document's type, quality, and patient identity from its actual
           content, and the claim runs through the full pipeline —
@@ -166,7 +167,7 @@ export function ClaimSubmission() {
 
       <form onSubmit={handleSubmit}>
         <div style={{ ...CARD, marginBottom: '20px' }}>
-          <h2 style={{ margin: '0 0 20px', fontSize: '15px', fontWeight: 600, color: '#e2e8f0' }}>
+          <h2 style={{ margin: '0 0 20px', fontSize: '15px', fontWeight: 600, color: '#101828' }}>
             Claim Details
           </h2>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px', marginBottom: '16px' }}>
@@ -217,7 +218,7 @@ export function ClaimSubmission() {
 
         <div style={{ ...CARD, marginBottom: '20px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-            <h2 style={{ margin: 0, fontSize: '15px', fontWeight: 600, color: '#e2e8f0' }}>
+            <h2 style={{ margin: 0, fontSize: '15px', fontWeight: 600, color: '#101828' }}>
               Documents
             </h2>
             <button
@@ -227,7 +228,7 @@ export function ClaimSubmission() {
                 background: 'rgba(34, 197, 94, 0.12)',
                 border: '1px solid rgba(34, 197, 94, 0.3)',
                 borderRadius: '8px',
-                color: '#86efac',
+                color: '#129E69',
                 padding: '5px 12px',
                 fontSize: '12px',
                 fontWeight: 600,
@@ -246,7 +247,7 @@ export function ClaimSubmission() {
               onChange={e => handleFilesSelected(e.target.files)}
             />
           </div>
-          <p style={{ margin: '0 0 16px', fontSize: '12px', color: '#64748b' }}>
+          <p style={{ margin: '0 0 16px', fontSize: '12px', color: '#667085' }}>
             PDF, JPG, JPEG, or PNG — up to 10 MB each. The AI reads the actual
             document content to determine its type; you don't need to (and
             can't) declare it yourself.
@@ -258,8 +259,8 @@ export function ClaimSubmission() {
                 textAlign: 'center',
                 padding: '28px',
                 fontSize: '13px',
-                color: '#64748b',
-                border: '1px dashed rgba(51, 65, 85, 0.8)',
+                color: '#667085',
+                border: '1px dashed #E4EAF0',
                 borderRadius: '10px',
               }}
             >
@@ -275,20 +276,20 @@ export function ClaimSubmission() {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    background: 'rgba(15, 23, 42, 0.5)',
-                    border: '1px solid rgba(51, 65, 85, 0.6)',
+                    background: '#FFFFFF',
+                    border: '1px solid #E4EAF0',
                     borderRadius: '10px',
                     padding: '10px 14px',
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
                     <span style={{ fontSize: '16px' }}>
-                      {file.type === 'application/pdf' ? '📄' : '🖼️'}
+                      <span style={{ color: '#0072BC', display: 'inline-flex' }}><IconFile name={file.name} type={file.type} size={16} /></span>
                     </span>
                     <span
                       style={{
                         fontSize: '13px',
-                        color: '#e2e8f0',
+                        color: '#101828',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
                         whiteSpace: 'nowrap',
@@ -296,16 +297,16 @@ export function ClaimSubmission() {
                     >
                       {file.name}
                     </span>
-                    <span style={{ fontSize: '12px', color: '#64748b', flexShrink: 0 }}>
+                    <span style={{ fontSize: '12px', color: '#667085', flexShrink: 0 }}>
                       {formatFileSize(file.size)}
                     </span>
-                    <span style={{ color: '#86efac', fontSize: '13px', flexShrink: 0 }}>✓</span>
+                    <span style={{ color: '#129E69', fontSize: '13px', flexShrink: 0 }}>✓</span>
                   </div>
                   <button
                     type="button"
                     onClick={() => removeFile(key)}
                     aria-label={`Remove ${file.name}`}
-                    style={{ background: 'none', border: 'none', color: '#fca5a5', cursor: 'pointer', fontSize: '12px', flexShrink: 0 }}
+                    style={{ background: 'none', border: 'none', color: '#D93036', cursor: 'pointer', fontSize: '12px', flexShrink: 0 }}
                   >
                     Remove
                   </button>
@@ -315,7 +316,7 @@ export function ClaimSubmission() {
           )}
 
           {fileError && (
-            <p style={{ margin: '10px 0 0', fontSize: '12px', color: '#fca5a5' }}>{fileError}</p>
+            <p style={{ margin: '10px 0 0', fontSize: '12px', color: '#D93036' }}>{fileError}</p>
           )}
         </div>
 
@@ -326,7 +327,7 @@ export function ClaimSubmission() {
               border: '1px solid rgba(239, 68, 68, 0.3)',
               borderRadius: '10px',
               padding: '14px',
-              color: '#fca5a5',
+              color: '#D93036',
               marginBottom: '20px',
               fontSize: '13px',
             }}
@@ -339,7 +340,7 @@ export function ClaimSubmission() {
           type="submit"
           disabled={submitting}
           style={{
-            background: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',
+            background: '#002970',
             border: 'none',
             borderRadius: '10px',
             color: 'white',
@@ -348,7 +349,7 @@ export function ClaimSubmission() {
             fontWeight: 600,
             cursor: submitting ? 'not-allowed' : 'pointer',
             opacity: submitting ? 0.6 : 1,
-            boxShadow: '0 8px 24px rgba(99, 102, 241, 0.3)',
+            boxShadow: '0 8px 24px rgba(0, 41, 112, 0.18)',
           }}
         >
           {submitting ? 'Submitting…' : 'Submit Claim'}

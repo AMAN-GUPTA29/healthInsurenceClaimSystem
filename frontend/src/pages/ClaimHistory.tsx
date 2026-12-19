@@ -7,11 +7,12 @@
 
 import { Link, useNavigate } from 'react-router-dom'
 import { useClaims } from '../hooks/useClaims'
+import { IconFile } from '../assistant/components/Icons'
 import type { ClaimStatus, DecisionType } from '../types'
 
 const CARD: React.CSSProperties = {
-  background: 'rgba(30, 41, 59, 0.6)',
-  border: '1px solid rgba(51, 65, 85, 0.5)',
+  background: '#F7F9FC',
+  border: '1px solid #E4EAF0',
   borderRadius: '16px',
   padding: '28px',
   backdropFilter: 'blur(8px)',
@@ -28,22 +29,22 @@ function fmtDate(iso: string): string {
 }
 
 const STATUS_STYLE: Record<ClaimStatus, { bg: string; fg: string; label: string }> = {
-  SUBMITTED: { bg: 'rgba(99,102,241,0.15)', fg: '#a5b4fc', label: 'Submitted' },
-  VALIDATING: { bg: 'rgba(99,102,241,0.15)', fg: '#a5b4fc', label: 'Validating' },
-  BLOCKED: { bg: 'rgba(239,68,68,0.15)', fg: '#fca5a5', label: 'Blocked' },
-  DOCUMENTS_PENDING: { bg: 'rgba(245,158,11,0.15)', fg: '#fcd34d', label: 'Documents Needed' },
-  PROCESSING: { bg: 'rgba(99,102,241,0.15)', fg: '#a5b4fc', label: 'Processing' },
-  AWAITING_REVIEW: { bg: 'rgba(245,158,11,0.15)', fg: '#fcd34d', label: 'Awaiting Review' },
-  DECIDED: { bg: 'rgba(34,197,94,0.15)', fg: '#86efac', label: 'Decided' },
-  CLOSED: { bg: 'rgba(100,116,139,0.15)', fg: '#94a3b8', label: 'Closed' },
+  SUBMITTED: { bg: 'rgba(0, 186, 242, 0.15)', fg: '#0072BC', label: 'Submitted' },
+  VALIDATING: { bg: 'rgba(0, 186, 242, 0.15)', fg: '#0072BC', label: 'Validating' },
+  BLOCKED: { bg: 'rgba(239,68,68,0.15)', fg: '#D93036', label: 'Blocked' },
+  DOCUMENTS_PENDING: { bg: 'rgba(245,158,11,0.15)', fg: '#B26A00', label: 'Documents Needed' },
+  PROCESSING: { bg: 'rgba(0, 186, 242, 0.15)', fg: '#0072BC', label: 'Processing' },
+  AWAITING_REVIEW: { bg: 'rgba(245,158,11,0.15)', fg: '#B26A00', label: 'Awaiting Review' },
+  DECIDED: { bg: 'rgba(34,197,94,0.15)', fg: '#129E69', label: 'Decided' },
+  CLOSED: { bg: 'rgba(100,116,139,0.15)', fg: '#667085', label: 'Closed' },
 }
 
 const DECISION_STYLE: Record<DecisionType, { bg: string; fg: string; label: string; icon: string }> = {
-  APPROVED: { bg: 'rgba(34,197,94,0.15)', fg: '#86efac', label: 'Approved', icon: '✓' },
-  PARTIAL: { bg: 'rgba(245,158,11,0.15)', fg: '#fcd34d', label: 'Partial', icon: '◐' },
-  REJECTED: { bg: 'rgba(239,68,68,0.15)', fg: '#fca5a5', label: 'Rejected', icon: '✕' },
-  MANUAL_REVIEW: { bg: 'rgba(168,85,247,0.15)', fg: '#d8b4fe', label: 'Manual Review', icon: '⧗' },
-  PENDING: { bg: 'rgba(100,116,139,0.15)', fg: '#94a3b8', label: 'Pending', icon: '○' },
+  APPROVED: { bg: 'rgba(34,197,94,0.15)', fg: '#129E69', label: 'Approved', icon: '✓' },
+  PARTIAL: { bg: 'rgba(245,158,11,0.15)', fg: '#B26A00', label: 'Partial', icon: '◐' },
+  REJECTED: { bg: 'rgba(239,68,68,0.15)', fg: '#D93036', label: 'Rejected', icon: '✕' },
+  MANUAL_REVIEW: { bg: 'rgba(168,85,247,0.15)', fg: '#0072BC', label: 'Manual Review', icon: '⧗' },
+  PENDING: { bg: 'rgba(100,116,139,0.15)', fg: '#667085', label: 'Pending', icon: '○' },
 }
 
 function Pill({ bg, fg, children }: { bg: string; fg: string; children: React.ReactNode }) {
@@ -72,10 +73,10 @@ export function ClaimHistory() {
     <div style={{ padding: '40px 0' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px' }}>
         <div>
-          <h1 style={{ margin: '0 0 6px', fontSize: '24px', fontWeight: 700, color: '#f1f5f9' }}>
+          <h1 style={{ margin: '0 0 6px', fontSize: '24px', fontWeight: 700, color: '#101828' }}>
             Claim History
           </h1>
-          <p style={{ margin: 0, color: '#64748b', fontSize: '14px' }}>
+          <p style={{ margin: 0, color: '#667085', fontSize: '14px' }}>
             Real claims submitted to this system, newest first.
           </p>
         </div>
@@ -83,10 +84,10 @@ export function ClaimHistory() {
           onClick={refetch}
           disabled={loading}
           style={{
-            background: 'rgba(99, 102, 241, 0.15)',
-            border: '1px solid rgba(99, 102, 241, 0.3)',
+            background: 'rgba(0, 186, 242, 0.15)',
+            border: '1px solid rgba(0, 186, 242, 0.3)',
             borderRadius: '8px',
-            color: '#a5b4fc',
+            color: '#0072BC',
             padding: '8px 16px',
             cursor: loading ? 'not-allowed' : 'pointer',
             fontSize: '13px',
@@ -99,7 +100,7 @@ export function ClaimHistory() {
 
       <div style={CARD}>
         {loading && claims.length === 0 && (
-          <div style={{ textAlign: 'center', padding: '32px', color: '#64748b', fontSize: '14px' }}>
+          <div style={{ textAlign: 'center', padding: '32px', color: '#667085', fontSize: '14px' }}>
             <div style={{ fontSize: '28px', marginBottom: '8px' }}>⟳</div>
             Loading claims...
           </div>
@@ -113,7 +114,7 @@ export function ClaimHistory() {
               border: '1px solid rgba(239, 68, 68, 0.3)',
               borderRadius: '10px',
               padding: '16px',
-              color: '#fca5a5',
+              color: '#D93036',
             }}
           >
             <strong>⚠ Unable to load claims. Please try again.</strong>
@@ -122,10 +123,10 @@ export function ClaimHistory() {
         )}
 
         {!loading && !error && claims.length === 0 && (
-          <div data-testid="claim-history-empty" style={{ textAlign: 'center', padding: '32px', color: '#64748b' }}>
-            <div style={{ fontSize: '28px', marginBottom: '8px' }}>📋</div>
+          <div data-testid="claim-history-empty" style={{ textAlign: 'center', padding: '32px', color: '#667085' }}>
+            <div style={{ width: 48, height: 48, borderRadius: 14, margin: '0 auto 10px', display: 'grid', placeItems: 'center', color: '#002970', background: '#E8F8FF' }}><IconFile name="claims.pdf" size={22} /></div>
             <p style={{ margin: '0 0 12px', fontSize: '14px' }}>No claims have been submitted yet.</p>
-            <Link to="/claims/new" style={{ color: '#a5b4fc', fontSize: '13px', fontWeight: 600 }}>
+            <Link to="/claims/new" style={{ color: '#0072BC', fontSize: '13px', fontWeight: 600 }}>
               Submit the first claim →
             </Link>
           </div>
@@ -135,7 +136,7 @@ export function ClaimHistory() {
           <div style={{ overflowX: 'auto' }} data-testid="claim-history-table">
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
               <thead>
-                <tr style={{ textAlign: 'left', color: '#64748b', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                <tr style={{ textAlign: 'left', color: '#667085', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                   <th style={{ padding: '0 12px 12px 0', fontWeight: 600 }}>Claim ID</th>
                   <th style={{ padding: '0 12px 12px', fontWeight: 600 }}>Member</th>
                   <th style={{ padding: '0 12px 12px', fontWeight: 600 }}>Category</th>
@@ -156,26 +157,26 @@ export function ClaimHistory() {
                       key={claim.claim_id}
                       data-testid="claim-history-row"
                       onClick={() => navigate(`/claims/${claim.claim_id}`)}
-                      style={{ borderTop: '1px solid rgba(51, 65, 85, 0.5)', cursor: 'pointer' }}
+                      style={{ borderTop: '1px solid #E4EAF0', cursor: 'pointer' }}
                     >
                       <td style={{ padding: '12px 12px 12px 0' }}>
                         <Link
                           to={`/claims/${claim.claim_id}`}
                           onClick={e => e.stopPropagation()}
-                          style={{ color: '#a5b4fc', fontWeight: 600 }}
+                          style={{ color: '#0072BC', fontWeight: 600 }}
                         >
                           {claim.claim_id}
                         </Link>
                       </td>
-                      <td style={{ padding: '12px', color: '#cbd5e1' }}>{claim.member_id}</td>
-                      <td style={{ padding: '12px', color: '#cbd5e1' }}>
+                      <td style={{ padding: '12px', color: '#344054' }}>{claim.member_id}</td>
+                      <td style={{ padding: '12px', color: '#344054' }}>
                         {claim.claim_category.replace(/_/g, ' ')}
                       </td>
-                      <td style={{ padding: '12px', color: '#cbd5e1' }}>{claim.treatment_date}</td>
-                      <td style={{ padding: '12px', color: '#cbd5e1', textAlign: 'right' }}>
+                      <td style={{ padding: '12px', color: '#344054' }}>{claim.treatment_date}</td>
+                      <td style={{ padding: '12px', color: '#344054', textAlign: 'right' }}>
                         {fmtAmount(claim.claimed_amount)}
                       </td>
-                      <td style={{ padding: '12px', color: '#e2e8f0', textAlign: 'right', fontWeight: 600 }}>
+                      <td style={{ padding: '12px', color: '#101828', textAlign: 'right', fontWeight: 600 }}>
                         {fmtAmount(claim.approved_amount)}
                       </td>
                       <td style={{ padding: '12px' }}>
@@ -185,10 +186,10 @@ export function ClaimHistory() {
                         {decision ? (
                           <Pill bg={decision.bg} fg={decision.fg}>{decision.icon} {decision.label}</Pill>
                         ) : (
-                          <span style={{ color: '#475569' }}>—</span>
+                          <span style={{ color: '#8A94A6' }}>—</span>
                         )}
                       </td>
-                      <td style={{ padding: '12px 0', color: '#64748b' }}>{fmtDate(claim.created_at)}</td>
+                      <td style={{ padding: '12px 0', color: '#667085' }}>{fmtDate(claim.created_at)}</td>
                     </tr>
                   )
                 })}
