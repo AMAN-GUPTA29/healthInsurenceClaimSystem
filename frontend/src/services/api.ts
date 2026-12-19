@@ -120,6 +120,7 @@ export const claimsApi = {
     formData.append('treatment_date', fields.treatment_date)
     formData.append('claimed_amount', String(fields.claimed_amount))
     if (fields.hospital_name) formData.append('hospital_name', fields.hospital_name)
+    if (fields.language) formData.append('language', fields.language)
     if (fields.ytd_claims_amount !== undefined) {
       formData.append('ytd_claims_amount', String(fields.ytd_claims_amount))
     }

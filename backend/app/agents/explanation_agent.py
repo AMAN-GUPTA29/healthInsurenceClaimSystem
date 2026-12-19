@@ -139,7 +139,9 @@ class ExplanationAgent(BaseAgent):
         fraud = claim.fraud_analysis_result
         extraction = claim.extraction_result
 
+        language = {"hi": "Hindi"}.get((claim.submission.preferred_language or "").lower())
         return {
+            "member_language": language or "English",
             "decision": decision.decision.value,
             "reason_code": decision.reason_code,
             "claimed_amount": str(decision.claimed_amount),

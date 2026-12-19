@@ -526,3 +526,18 @@ async def test_chat_without_member_id_has_no_claims_section(client_factory):
     client = await _chat_client(client_factory, provider)
     await client.post("/api/v1/assistant/chat", json={"message": "hello"})
     assert "YOUR CLAIMS" not in provider.requests[0].messages[0].content
+
+
+@pytest.mark.anyio
+async def test_claims_api_language_hi_sets_member_language_only(client_factory):
+    client, _ = await client_factory(_tc004_responses())
+    body = await _submit_tc004(client, language="hi")
+    assert body["decision"]["decision"] == "APPROVED"          # decision/amount unaffected
+    assert body["decision"]["approved_amount"] in ("1350.00", "1350")
+
+
+@pytest.mark.anyio
+async def test_claims_api_ignores_unknown_language(client_factory):
+    client, _ = await client_factory(_tc004_responses())
+    body = await _submit_tc004(client, language="xx")
+    assert body["decision"]["approved_amount"] in ("1350.00", "1350")

@@ -6,6 +6,7 @@
 
 import { useRef, useState, type RefObject } from 'react'
 import type { VoicePhase } from '../voiceConversation'
+import { MESSAGES, type Lang } from '../i18n'
 import { IconFile, IconMic, IconPaperclip, IconSend, IconStop, IconX } from './Icons'
 
 function fileSize(bytes: number): string {
@@ -52,10 +53,16 @@ interface Props {
   onBeforeListen: () => void
   /** Optional one-line notice under the box (e.g. the AI privacy note). */
   note?: string
+  lang?: Lang
 }
 
 export function Composer(props: Props) {
   const { disabled, files, showContinue, continueBusy, voice, onSend, onAttach, onRemoveFile, onContinue, onBeforeListen } = props
+  const t = MESSAGES[props.lang ?? 'en']
+  const phaseLabel = (p: VoicePhase) =>
+    p === 'listening' ? t.listening : p === 'speaking' ? t.speaking : p === 'thinking' ? t.thinking : PHASE_LABEL[p]
+  const phaseHint = (p: VoicePhase) =>
+    p === 'listening' ? t.listeningHint : p === 'speaking' ? t.speakingHint : p === 'thinking' ? t.thinkingHint : PHASE_HINT[p]
   const [text, setText] = useState('')
   const fileRef = useRef<HTMLInputElement>(null)
 
@@ -70,7 +77,7 @@ export function Composer(props: Props) {
       {showContinue && (
         <div className="ca-continue">
           <button type="button" className="ca-primary" onClick={onContinue} disabled={continueBusy || disabled}>
-            {continueBusy ? 'Reading your documents…' : `Continue with ${files.length} document${files.length === 1 ? '' : 's'}`}
+            {continueBusy ? t.readingDocs : t.continueDocs(files.length)}
           </button>
         </div>
       )}
@@ -118,7 +125,7 @@ export function Composer(props: Props) {
             <button
               type="button"
               className="ca-orb"
-              aria-label={voice.phase === 'speaking' ? 'Stop talking and listen' : PHASE_LABEL[voice.phase]}
+              aria-label={voice.phase === 'speaking' ? 'Stop talking and listen' : phaseLabel(voice.phase)}
               onClick={voice.onInterrupt}
             >
               <div className="ca-orb-core" ref={voice.orbRef}>
@@ -131,11 +138,11 @@ export function Composer(props: Props) {
               </div>
             </button>
             <div className="ca-voice-text">
-              <b>{PHASE_LABEL[voice.phase]}</b>
-              <span>{voice.transcript || PHASE_HINT[voice.phase]}</span>
+              <b>{phaseLabel(voice.phase)}</b>
+              <span>{voice.transcript || phaseHint(voice.phase)}</span>
             </div>
             <button type="button" className="ca-voice-end" onClick={voice.onStop}>
-              <IconStop size={14} /> End
+              <IconStop size={14} /> {t.end}
             </button>
           </div>
         ) : (
@@ -146,7 +153,7 @@ export function Composer(props: Props) {
               rows={1}
               value={text}
               maxLength={500}
-              placeholder="Type, or tap the mic to talk"
+              placeholder={t.placeholder}
               onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {

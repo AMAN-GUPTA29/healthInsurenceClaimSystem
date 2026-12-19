@@ -61,6 +61,8 @@ from app.tracing.service import TraceService
 
 router = APIRouter()
 
+_LANGUAGES = {"en", "hi"}
+
 
 @router.post(
     "/claims",
@@ -93,6 +95,8 @@ async def submit_claim(
     # pipeline applies matches what the member sees in their claims summary.
     ytd_claims_amount: Optional[str] = Form(None),
     simulate_component_failure: bool = Form(False),
+    # Optional: "hi" makes the member-facing explanation Hindi. Nothing else changes.
+    language: Optional[str] = Form(None),
     documents: List[UploadFile] = File(...),
 ) -> ClaimResponse:
     try:
@@ -128,6 +132,8 @@ async def submit_claim(
         storage=document_storage,
         simulate_component_failure=simulate_component_failure,
     )
+    if language and language.strip().lower() in _LANGUAGES:
+        submission.preferred_language = language.strip().lower()
     claim = Claim(claim_id=claim_id, submission=submission)
 
     tracer = TraceService(TraceContext.new(claim_id=claim.claim_id), sink=TraceRepository())

@@ -45,7 +45,8 @@ member-facing summary — plain language only. The operations summary may \
 reference specific rule/finding names since it is for internal staff.
 9. Base every sentence only on the evidence provided. If something is not \
 present in the evidence, do not mention it.
-10. Return structured output matching the given schema exactly."""
+10. Return structured output matching the given schema exactly.
+11. Write member_summary, key_reasons and next_action in the evidence's `member_language` (e.g. Hindi in Devanagari script); keep amounts as digits with ₹. operations_summary, deductions, policy_findings and warnings are always in English for internal staff."""
 
 EXPLANATION_SCHEMA: Dict[str, Any] = {
     "type": "object",

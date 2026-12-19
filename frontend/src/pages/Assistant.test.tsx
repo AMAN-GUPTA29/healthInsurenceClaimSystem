@@ -318,9 +318,10 @@ describe('AssistantPage — AI mode', () => {
     renderPage('ai')
     await screen.findByText(/Ask me anything/)
     await sendMessage('मुझे तुरंत डॉक्टर कंसल्टेशन चाहिए')
-    expect(await screen.findByText('✓ Saved: Doctor consultation · date — · amount —')).toBeInTheDocument()
+    // Hindi conversation → the app's own 'Saved' line is Hindi too
+    expect(await screen.findByText('✓ सेव किया: डॉक्टर परामर्श · तारीख़ — · रकम —')).toBeInTheDocument()
     await sendMessage('मैं 1 नवंबर 2024 को गया था और 15 सो रुपए चुका है')
-    expect(await screen.findByText('✓ Saved: Doctor consultation · 1 Nov 2024 · ₹1,500')).toBeInTheDocument()
+    expect(await screen.findByText('✓ सेव किया: डॉक्टर परामर्श · 1 Nov 2024 · ₹1,500')).toBeInTheDocument()
     // The second AI turn sent back the draft built so far.
     expect(api.chat.mock.calls[1][0].draft).toMatchObject({ category: 'CONSULTATION' })
 
@@ -687,5 +688,52 @@ describe('AssistantPage — My claims', () => {
     await screen.findByText(/how can I help you today/)
     await userEvent.click(screen.getByRole('button', { name: 'My claims' }))
     expect(await screen.findByText(/couldn’t load your claims right now/)).toBeInTheDocument()
+  })
+})
+
+describe('AssistantPage — stays in Hindi once the member writes Hindi', () => {
+  beforeEach(() => {
+    vi.mocked(loadIdentity).mockResolvedValue(RAJESH)
+  })
+
+  it('built-in messages, the review card and the submit all switch to Hindi', async () => {
+    api.submitClaim.mockResolvedValue({
+      claim_id: 'CLM-HI', claimed_amount: 1500, status: 'DECIDED',
+      decision: { decision: 'APPROVED', approved_amount: 1350, member_facing_message: 'आपका क्लेम अप्रूव हो गया है।' },
+    } as never)
+    renderPage()
+    await pickConsultation()
+    await sendMessage('मैंने 1/11/2024 को ₹1500 दिए')
+    expect(await screen.findByText(/नोट कर लिया: इलाज की तारीख़ 1 Nov 2024 और रकम ₹1,500/)).toBeInTheDocument()
+    expect(screen.getByText(/अब अपने दस्तावेज़ अपलोड कीजिए/)).toBeInTheDocument()
+    await attach('rx.pdf')
+    expect(await screen.findByText(/जोड़ दिया/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: '1 दस्तावेज़ के साथ आगे बढ़ें' }))
+    const review = await screen.findByRole('region', { name: 'Review your claim' })
+    expect(review).toHaveTextContent('अपना क्लेम जाँचें')
+    expect(review).toHaveTextContent('डॉक्टर परामर्श')
+    expect(screen.getByText(/यह रहा आपका क्लेम/)).toBeInTheDocument()
+    await userEvent.click(within(review).getByRole('button', { name: 'क्लेम जमा करें' }))
+    await waitFor(() => expect(api.submitClaim).toHaveBeenCalledTimes(1))
+    expect(api.submitClaim.mock.calls[0][0]).toMatchObject({ language: 'hi', claimed_amount: 1500 })
+    expect(await screen.findByText(/₹1,350 आपको ट्रांसफ़र कर दिए जाएँगे — आमतौर पर 1–2 मिनट में/)).toBeInTheDocument()
+    expect(screen.queryByText(/Submitting your claim now/)).not.toBeInTheDocument()
+  })
+
+  it('switches back to English when the member writes English', async () => {
+    renderPage()
+    await pickConsultation()
+    await sendMessage('मैंने ₹1500 दिए')
+    await screen.findByText(/नोट कर लिया/)
+    await sendMessage('treatment was on 1 Nov 2024')
+    expect(await screen.findByText(/Noted: treatment date 1 Nov 2024/)).toBeInTheDocument()
+  })
+
+  it('choosing हिन्दी as the voice language makes the greeting Hindi', async () => {
+    renderPage()
+    await screen.findByText(/how can I help you today/)
+    await userEvent.selectOptions(screen.getByLabelText('Voice language'), 'hi-IN')
+    await userEvent.click(screen.getByRole('button', { name: 'New claim' }))
+    expect(await screen.findByText(/नमस्ते Rajesh, मैं आज आपकी क्या मदद कर सकता हूँ/)).toBeInTheDocument()
   })
 })

@@ -24,14 +24,17 @@ import { AssistantApiError, assistantApi, type ExtractResult, type MemberClaimsS
 import { CATEGORIES, categoryLabel } from './categories'
 import { clearIdentity, loadIdentity, saveIdentity, type MemberIdentity } from './identity'
 import { EMERGENCY_NUMBER, PAYOUT_ETA } from './config'
+import { detectLang, localCategoryLabel, MESSAGES, type Lang } from './i18n'
 import { formatDate, formatInr, parseDetails, todayIso } from './parse'
 
 export type AssistantMode = 'guided' | 'ai'
 
-function savedLine(d: { category?: ClaimCategory; date?: string; amount?: number }): string {
-  return `Saved: ${d.category ? categoryLabel(d.category) : 'category —'} · ${d.date ? formatDate(d.date) : 'date —'} · ${
-    d.amount !== undefined ? formatInr(d.amount) : 'amount —'
-  }`
+function savedLine(d: { category?: ClaimCategory; date?: string; amount?: number }, lang: Lang): string {
+  return MESSAGES[lang].saved(
+    d.category ? localCategoryLabel(lang, d.category, categoryLabel(d.category)) : undefined,
+    d.date ? formatDate(d.date) : undefined,
+    d.amount !== undefined ? formatInr(d.amount) : undefined
+  )
 }
 
 export type Step = 'category' | 'details' | 'documents' | 'reading' | 'need_info' | 'review' | 'submitting' | 'result'
@@ -89,7 +92,7 @@ function guessCategory(text: string): ClaimCategory | undefined {
   return rules.find(([re]) => re.test(t))?.[1]
 }
 
-export function useClaimAssistant(mode: AssistantMode = 'guided') {
+export function useClaimAssistant(mode: AssistantMode = 'guided', preferredLang: Lang = 'en') {
   const [identity, setIdentity] = useState<MemberIdentity | null>(null)
   const [identityReady, setIdentityReady] = useState(false)
   const [messages, setMessages] = useState<ChatMessage[]>([])
@@ -99,6 +102,16 @@ export function useClaimAssistant(mode: AssistantMode = 'guided') {
   const [result, setResult] = useState<ClaimResponse | null>(null)
   const [busy, setBusy] = useState<null | 'login' | 'reading' | 'submitting' | 'thinking'>(null)
   const [loginError, setLoginError] = useState<string | null>(null)
+  // Conversation language for everything the app says by itself (the AI follows the member on its own).
+  const [lang, setLang] = useState<Lang>(preferredLang)
+  const langRef = useRef<Lang>(preferredLang)
+  langRef.current = lang
+  const m = () => MESSAGES[langRef.current]
+  const catName = (c: ClaimCategory) => localCategoryLabel(langRef.current, c, categoryLabel(c))
+  useEffect(() => {
+    langRef.current = preferredLang
+    setLang(preferredLang)
+  }, [preferredLang])
   // Urgent mode: the member described an accident / emergency. Changes tone only —
   // the claim still goes through the same review, submit and pipeline.
   const [urgent, setUrgent] = useState(false)
@@ -130,9 +143,7 @@ export function useClaimAssistant(mode: AssistantMode = 'guided') {
       setUrgent(false)
       setStep('category')
       say(
-        mode === 'ai'
-          ? `Hi ${who.name.split(' ')[0]}, how can I help you today? Ask me anything about your policy ${who.policy_id}, or tell me what you'd like to claim for.`
-          : `Hi ${who.name.split(' ')[0]}, how can I help you today? I'll file your claim under policy ${who.policy_id} — what would you like to claim for?`,
+        mode === 'ai' ? m().greetAi(who.name.split(' ')[0], who.policy_id) : m().greetGuided(who.name.split(' ')[0], who.policy_id),
         { widget: 'categories' }
       )
     },
@@ -195,17 +206,17 @@ export function useClaimAssistant(mode: AssistantMode = 'guided') {
 
   const goReview = useCallback(() => {
     setStep('review')
-    say('Here’s your claim. Please check the details, then tap Submit claim.', { widget: 'review' })
+    say(m().review, { widget: 'review' })
   }, [say])
 
   const askMissing = useCallback(
     (d: Draft, afterDocuments: boolean) => {
-      const missing = [!d.date && 'the treatment date', !d.amount && 'the amount you paid'].filter(Boolean)
+      const missing = [!d.date && m().missingDate, !d.amount && m().missingAmount].filter(Boolean) as string[]
       if (afterDocuments) {
         setStep('need_info')
-        say(`I couldn’t find ${missing.join(' or ')} on your documents. Please tell me — for example “1 Nov 2024, ₹1500”.`)
+        say(m().missingAfterDocs(missing))
       } else {
-        say(`Thanks. What was ${missing.join(' and ')}? You can also skip this and upload your bill — I’ll read it for you.`)
+        say(m().missingAsk(missing))
       }
     },
     [say]
@@ -214,13 +225,10 @@ export function useClaimAssistant(mode: AssistantMode = 'guided') {
   const chooseCategory = useCallback(
     (value: ClaimCategory) => {
       if (step !== 'category') return
-      userSays(categoryLabel(value))
+      userSays(catName(value))
       setDraft((d) => ({ ...d, category: value }))
       setStep('details')
-      say(
-        `Got it — ${categoryLabel(value).toLowerCase()}. When was the treatment, and how much did you pay? ` +
-          'Type or say it, like “1 Nov 2024, ₹1500”. Not sure? Just upload your bill and I’ll read it.'
-      )
+      say(m().gotCategory(catName(value)))
     },
     [step, say, userSays]
   )
@@ -260,7 +268,7 @@ export function useClaimAssistant(mode: AssistantMode = 'guided') {
         }
         const changed = next.category !== d.category || next.date !== d.date || next.amount !== d.amount
         setDraft(next)
-        if (changed) say(savedLine(next), { saved: true })
+        if (changed) say(savedLine(next, langRef.current), { saved: true })
 
         const complete = Boolean(next.category && next.date) && next.amount !== undefined
         if (complete && filesRef.current.length && (from !== 'review' || changed)) return goReview()
@@ -269,7 +277,7 @@ export function useClaimAssistant(mode: AssistantMode = 'guided') {
         if (res.action === 'read_documents' || complete) return setStep('documents')
         if (from === 'category') setStep('details')
       } catch (e) {
-        say(`${errorText(e)} You can still pick a category, upload documents and submit.`, { tone: 'error' })
+        say(m().aiError(errorText(e)), { tone: 'error' })
       } finally {
         setBusy(null)
       }
@@ -285,11 +293,16 @@ export function useClaimAssistant(mode: AssistantMode = 'guided') {
         .filter((m) => m.text)
         .slice(-12)
         .map((m) => ({ role: m.role, text: m.text }))
+      const detected = detectLang(text, langRef.current)
+      if (detected !== langRef.current) {
+        langRef.current = detected
+        setLang(detected)
+      }
       userSays(text)
       if (NEW_CLAIM.test(text)) return newClaim()
       if (SWITCH.test(text)) return void switchMember()
       if (mode === 'ai') {
-        if (busy) return say('One moment — I’m still working on the last step.')
+        if (busy) return say(m().busy)
         return void sendToAi(text, history)
       }
 
@@ -298,14 +311,12 @@ export function useClaimAssistant(mode: AssistantMode = 'guided') {
         return
       }
       if (PLAN_QUESTION.test(text) && !/\d/.test(text)) {
-        return say('Here I can only help you file a claim. For questions about plans, upgrades and what each one covers, switch to ✨ AI chat at the top — your claim so far isn’t affected.')
+        return say(m().planQuestion)
       }
       if (!urgentRef.current && URGENT.test(text)) {
         setUrgent(true)
         say(
-          `I’m sorry — if anyone is hurt, call ${EMERGENCY_NUMBER} for an ambulance first. ` +
-            'Then tell me what care it was, the date and the amount, and upload whatever bills you have (a phone photo is fine). ' +
-            `I’ll process it right away and see how much I can approve — once approved, it usually reaches you within ${PAYOUT_ETA}.`,
+          m().urgent(EMERGENCY_NUMBER, PAYOUT_ETA),
           { tone: 'urgent', widget: step === 'category' ? 'categories' : undefined }
         )
         if (step === 'category') return
@@ -316,34 +327,34 @@ export function useClaimAssistant(mode: AssistantMode = 'guided') {
         if (guess) {
           setDraft((d) => ({ ...d, category: guess }))
           setStep('details')
-          say(`Sounds like ${categoryLabel(guess).toLowerCase()}. When was the treatment, and how much did you pay?`)
+          say(m().soundsLike(catName(guess)))
         } else {
-          say('Please pick what you’re claiming for from the options above.')
+          say(m().pickCategory)
         }
         return
       }
-      if (step === 'reading' || step === 'submitting') return say('One moment — I’m still working on the last step.')
-      if (step === 'result') return say('This claim is done. Say “new claim” or tap New claim to start another.')
+      if (step === 'reading' || step === 'submitting') return say(m().busy)
+      if (step === 'result') return say(m().claimDone)
 
       // A bare number ("1500") only counts as the amount when we just asked for it.
       const expectingAmount = (step === 'details' || step === 'need_info') && draftRef.current.amount === undefined
       const parsed = parseDetails(text, new Date(), { expectingAmount })
       if (parsed.dateError === 'future') {
-        say('That date is in the future. A claim can only be for treatment that has already happened.', { tone: 'error' })
+        say(m().futureDate, { tone: 'error' })
         if (parsed.amount === undefined) return
       }
       if (parsed.date === undefined && parsed.amount === undefined) {
         if (step === 'details' && SKIP.test(text)) {
           setStep('documents')
-          return say('No problem. Upload your documents (prescription, bill…) and tap Continue — I’ll read the date and amount.')
+          return say(m().skipToDocs)
         }
         if (parsed.ignoredPhone) {
-          return say('That looks like a phone number, not an amount. How much did you pay? For example “₹1500”.')
+          return say(m().phoneNumber)
         }
         if (/\d/.test(text)) {
-          return say('I couldn’t tell which number is the amount you paid. Please write it with ₹ — like “₹1500” — or say “paid 1500”.')
+          return say(m().whichNumber)
         }
-        return say('I couldn’t find a date or an amount in that. Try something like “1 Nov 2024, ₹1500”, or upload your bill.')
+        return say(m().noDateAmount)
       }
 
       const next: Draft = {
@@ -352,19 +363,14 @@ export function useClaimAssistant(mode: AssistantMode = 'guided') {
         ...(parsed.amount !== undefined ? { amount: parsed.amount, amountSource: 'you' } : {}),
       }
       setDraft(next)
-      const noted = [parsed.date && `treatment date ${formatDate(parsed.date)}`, parsed.amount !== undefined && `amount ${formatInr(parsed.amount)}`]
-        .filter(Boolean)
-        .join(' and ')
-      say(`Noted: ${noted}.`)
+      say(m().noted(parsed.date ? formatDate(parsed.date) : undefined, parsed.amount !== undefined ? formatInr(parsed.amount) : undefined))
 
       if (step === 'review') return goReview()
       if (next.date && next.amount !== undefined) {
         if (step === 'need_info') return goReview()
         setStep('documents')
         return say(
-          filesRef.current.length
-            ? 'Great. Add any other documents, or tap Continue.'
-            : 'Great. Now upload your documents — usually the prescription and the bill — then tap Continue.'
+          filesRef.current.length ? m().addMoreOrContinue : m().uploadNow
         )
       }
       if (step === 'details') askMissing(next, false)
@@ -379,9 +385,9 @@ export function useClaimAssistant(mode: AssistantMode = 'guided') {
     (incoming: File[]) => {
       const ok: File[] = []
       for (const f of incoming) {
-        if (!ACCEPTED.includes(f.type)) say(`${f.name} isn’t a PDF, JPG or PNG, so I can’t use it.`, { tone: 'error' })
-        else if (f.size > MAX_BYTES) say(`${f.name} is larger than 10 MB.`, { tone: 'error' })
-        else if (filesRef.current.some((x) => x.name === f.name && x.size === f.size)) say(`${f.name} is already attached.`)
+        if (!ACCEPTED.includes(f.type)) say(m().badType(f.name), { tone: 'error' })
+        else if (f.size > MAX_BYTES) say(m().tooLarge(f.name), { tone: 'error' })
+        else if (filesRef.current.some((x) => x.name === f.name && x.size === f.size)) say(m().alreadyAttached(f.name))
         else ok.push(f)
       }
       if (!ok.length) return
@@ -391,18 +397,18 @@ export function useClaimAssistant(mode: AssistantMode = 'guided') {
         // The AI may already have everything: go straight to review.
         const d = draftRef.current
         const missing = [
-          !d.category && 'what you’re claiming for',
-          !d.date && 'the treatment date',
-          d.amount === undefined && 'the amount you paid',
-        ].filter(Boolean)
+          !d.category && m().missingClaimFor,
+          !d.date && m().missingDate,
+          d.amount === undefined && m().missingAmount,
+        ].filter(Boolean) as string[]
         if (!missing.length) return goReview()
-        if (!d.category) return say('Added. What are you claiming for?')
+        if (!d.category) return say(m().addedWhatClaiming)
         setStep('documents')
-        return say(`Added. I still need ${missing.join(' and ')} — tell me, or tap Continue and I’ll read it from your documents.`)
+        return say(m().addedStillNeed(missing))
       }
-      if (step === 'category') return say('Thanks — I’ll keep that. First, what are you claiming for?')
+      if (step === 'category') return say(m().keepFirstCategory)
       if (step === 'details' || step === 'need_info') setStep('documents')
-      if (step !== 'review' && step !== 'result') say('Added. Attach anything else, then tap Continue.')
+      if (step !== 'review' && step !== 'result') say(m().addedAttachMore)
       else if (step === 'review') goReview()
     },
     [step, mode, say, userSays, goReview]
@@ -415,8 +421,8 @@ export function useClaimAssistant(mode: AssistantMode = 'guided') {
   const continueWithDocuments = useCallback(async () => {
     const d = draftRef.current
     const fs = filesRef.current
-    if (!d.category) return say('First, what are you claiming for?', { widget: 'categories' })
-    if (!fs.length) return say('Please upload at least one document — usually the prescription and the bill.')
+    if (!d.category) return say(m().firstCategory, { widget: 'categories' })
+    if (!fs.length) return say(m().uploadAtLeastOne)
     if (d.date && d.amount !== undefined) return goReview()
 
     // Only now — the member didn't give everything — read the documents.
@@ -434,12 +440,12 @@ export function useClaimAssistant(mode: AssistantMode = 'guided') {
         filled.amountSource = res.claimed_amount_sources.join(', ') || 'your documents'
       }
       setDraft(filled)
-      say('Here’s what I could read from your documents:', { widget: 'extract', extract: res })
+      say(m().readFromDocs, { widget: 'extract', extract: res })
 
       if (res.unreadable_files.length) {
         setStep('documents')
         return say(
-          `I can’t read ${res.unreadable_files.join(', ')} clearly. Please remove it and upload a clearer photo or the original PDF, then tap Continue.`,
+          m().unreadable(res.unreadable_files.join(', ')),
           { tone: 'error' }
         )
       }
@@ -452,9 +458,7 @@ export function useClaimAssistant(mode: AssistantMode = 'guided') {
       if (filled.amount === undefined && unclearBills.length) {
         setStep('need_info')
         return say(
-          `I couldn’t read the amount on ${unclearBills.join(', ')} — it may be blurry or cut off. ` +
-            'You can remove it and upload a clearer copy, or just tell me the amount you paid' +
-            (filled.date ? '.' : ' and the treatment date.'),
+          m().amountUnclear(unclearBills.join(', '), !filled.date),
           { tone: 'error' }
         )
       }
@@ -474,7 +478,7 @@ export function useClaimAssistant(mode: AssistantMode = 'guided') {
     if (!identity || !d.category || !d.date || d.amount === undefined || busy) return
     setStep('submitting')
     setBusy('submitting')
-    say('Submitting your claim now — this usually takes about a minute.')
+    say(m().submitting)
     try {
       const res = await assistantApi.submitClaim(
         {
@@ -483,6 +487,8 @@ export function useClaimAssistant(mode: AssistantMode = 'guided') {
           claim_category: d.category,
           treatment_date: d.date,
           claimed_amount: d.amount,
+          // Hindi conversation -> the decision explanation comes back in Hindi too.
+          ...(langRef.current === 'hi' ? { language: 'hi' } : {}),
         },
         filesRef.current
       )
@@ -490,16 +496,16 @@ export function useClaimAssistant(mode: AssistantMode = 'guided') {
       setFiles([])
       setStep('result')
       const approved = res.decision?.decision === 'APPROVED' || res.decision?.decision === 'PARTIAL'
-      say(res.decision?.member_facing_message || res.user_message || 'Your claim has been processed.', {
+      say(res.decision?.member_facing_message || res.user_message || m().processed, {
         widget: 'result',
         tone: approved ? 'success' : 'info',
       })
       if (approved && Number(res.decision?.approved_amount) > 0) {
-        say(`${formatInr(res.decision?.approved_amount)} will be transferred to you — usually within ${PAYOUT_ETA}.`, { tone: 'success' })
+        say(m().transfer(formatInr(res.decision?.approved_amount), PAYOUT_ETA), { tone: 'success' })
       }
     } catch (e) {
       setStep('review')
-      say(`I couldn’t submit the claim: ${errorText(e)}`, { tone: 'error' })
+      say(m().submitFailed(errorText(e)), { tone: 'error' })
     } finally {
       setBusy(null)
     }
@@ -520,19 +526,17 @@ export function useClaimAssistant(mode: AssistantMode = 'guided') {
   const showMyClaims = useCallback(
     async (fromButton = true) => {
       if (!identity) return
-      if (fromButton) userSays('Show my claims')
+      if (fromButton) userSays(m().showMyClaims)
       try {
         const summary = await assistantApi.claimsSummary(identity.member_id)
         const y = summary.current_year
-        const pending = Number(y.pending_review) > 0 ? ` ${formatInr(y.pending_review)} is pending review.` : ''
+        const pending = Number(y.pending_review) > 0 ? formatInr(y.pending_review) : undefined
         const text = summary.total_claims
-          ? `You've made ${summary.total_claims} claim${summary.total_claims === 1 ? '' : 's'} so far. ` +
-            `This policy year (${y.policy_year}) you've used ${formatInr(y.used)} of your ${formatInr(y.annual_limit)} OPD limit — ` +
-            `${formatInr(y.remaining)} is left.${pending}`
-          : `You haven't made any claims yet — your full ${formatInr(y.annual_limit)} OPD limit for ${y.policy_year} is available.`
+          ? m().summary(summary.total_claims, y.policy_year, formatInr(y.used), formatInr(y.annual_limit), formatInr(y.remaining), pending)
+          : m().noClaims(formatInr(y.annual_limit), y.policy_year)
         say(text, { widget: 'summary', summary })
       } catch (e) {
-        say(`I couldn’t load your claims right now. ${errorText(e)}`, { tone: 'error' })
+        say(m().loadClaimsFailed(errorText(e)), { tone: 'error' })
       }
     },
     [identity, say, userSays]
@@ -542,6 +546,7 @@ export function useClaimAssistant(mode: AssistantMode = 'guided') {
 
   return {
     mode,
+    lang,
     showMyClaims,
     urgent,
     identity, identityReady, loginError, messages, step, draft, files, result, busy,

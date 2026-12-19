@@ -21,6 +21,7 @@ import { CategoryGrid, ExtractCard, MyClaimsCard, ResultCard, ReviewCard } from 
 import { useReadAloud, type VoiceLang } from '../assistant/speech'
 import { assistantStyles } from '../assistant/styles'
 import { categoryLabel } from '../assistant/categories'
+import { localCategoryLabel, MESSAGES, type Lang } from '../assistant/i18n'
 import { EMERGENCY_NUMBER } from '../assistant/config'
 import { formatDate, formatInr } from '../assistant/parse'
 import { useClaimAssistant, type AssistantMode, type ChatMessage, type Draft } from '../assistant/useClaimAssistant'
@@ -33,17 +34,20 @@ const DOC_NAMES: Record<string, string> = {
 }
 
 /** The claim, read back before "yes, submit" is accepted. */
-function readBack(draft: Draft, documents: number): string {
-  return (
-    `Here's your claim: ${draft.category ? categoryLabel(draft.category).toLowerCase() : 'no category yet'}, ` +
-    `treatment on ${formatDate(draft.date)}, ${formatInr(draft.amount)}, with ${documents} document${documents === 1 ? '' : 's'}. ` +
-    'Say “yes, submit” to file it, or tell me what to change.'
-  )
+function readBack(draft: Draft, documents: number, lang: Lang): string {
+  const t = MESSAGES[lang]
+  const cat = draft.category ? localCategoryLabel(lang, draft.category, categoryLabel(draft.category)) : t.noCategoryYet
+  return t.readBack(cat, formatDate(draft.date), formatInr(draft.amount), documents)
 }
 
 export function AssistantPage({ mode = 'guided' }: { mode?: AssistantMode }) {
-  const a = useClaimAssistant(mode)
   const [voiceLang, setVoiceLang] = useState<VoiceLang>('en-IN')
+  const a = useClaimAssistant(mode, voiceLang === 'hi-IN' ? 'hi' : 'en')
+  const t = MESSAGES[a.lang]
+  // Keep the voice in the conversation's language (Hindi text, Hindi voice).
+  useEffect(() => {
+    setVoiceLang(a.lang === 'hi' ? 'hi-IN' : 'en-IN')
+  }, [a.lang])
   const [readAloud, setReadAloud] = useState(false)
   const tts = useReadAloud()
   const endRef = useRef<HTMLDivElement>(null)
@@ -55,7 +59,7 @@ export function AssistantPage({ mode = 'guided' }: { mode?: AssistantMode }) {
     (m: ChatMessage): string => {
       if (m.saved) return ''
       if (m.widget === 'summary') return m.text
-      if (m.widget === 'review') return readBack(a.draft, a.files.length)
+      if (m.widget === 'review') return readBack(a.draft, a.files.length, a.lang)
       if (m.widget === 'categories') {
         return `${m.text} You can say: doctor consultation, tests and scans, medicines, dental, eye care, or Ayurveda.`
       }
@@ -239,24 +243,25 @@ export function AssistantPage({ mode = 'guided' }: { mode?: AssistantMode }) {
                         </div>
                       )}
                       {m.widget === 'categories' && (
-                        <CategoryGrid options={a.categories} disabled={a.step !== 'category'} onPick={a.chooseCategory} />
+                        <CategoryGrid options={a.categories} disabled={a.step !== 'category'} onPick={a.chooseCategory} lang={a.lang} />
                       )}
-                      {m.widget === 'extract' && m.extract && <ExtractCard data={m.extract} />}
+                      {m.widget === 'extract' && m.extract && <ExtractCard data={m.extract} lang={a.lang} />}
                       {liveReview && (
-                        <ReviewCard who={who} draft={a.draft} files={a.files} busy={a.busy === 'submitting'} onSubmit={() => void a.submit()} />
+                        <ReviewCard who={who} draft={a.draft} files={a.files} busy={a.busy === 'submitting'} onSubmit={() => void a.submit()} lang={a.lang} />
                       )}
-                      {m.widget === 'result' && a.result && <ResultCard result={a.result} />}
-                      {m.widget === 'summary' && m.summary && <MyClaimsCard summary={m.summary} />}
+                      {m.widget === 'result' && a.result && <ResultCard result={a.result} lang={a.lang} />}
+                      {m.widget === 'summary' && m.summary && <MyClaimsCard summary={m.summary} lang={a.lang} />}
                     </div>
                   </div>
                 )
               })}
-              {a.busy === 'thinking' && <Typing text="Thinking…" />}
-              {a.busy === 'reading' && <Typing text="Reading your documents…" />}
-              {a.busy === 'submitting' && <Typing text="Submitting your claim — this can take a minute…" />}
+              {a.busy === 'thinking' && <Typing text={t.thinking} />}
+              {a.busy === 'reading' && <Typing text={t.readingDocs} />}
+              {a.busy === 'submitting' && <Typing text={t.submittingWait} />}
               <div ref={endRef} />
             </div>
             <Composer
+              lang={a.lang}
               disabled={inputLocked}
               files={a.files}
               showContinue={showContinue}
@@ -268,7 +273,7 @@ export function AssistantPage({ mode = 'guided' }: { mode?: AssistantMode }) {
                 transcript: conv.transcript,
                 error: conv.error,
                 orbRef: conv.orbRef,
-                onStart: () => conv.start(a.step === 'review' ? readBack(a.draft, a.files.length) : undefined),
+                onStart: () => conv.start(a.step === 'review' ? readBack(a.draft, a.files.length, a.lang) : undefined),
                 onStop: conv.stop,
                 onInterrupt: conv.interrupt,
               }}
@@ -279,7 +284,7 @@ export function AssistantPage({ mode = 'guided' }: { mode?: AssistantMode }) {
               onBeforeListen={tts.cancel}
               note={
                 mode === 'ai'
-                  ? 'Your messages are answered by AI using the policy terms. Your name and Member ID are not sent with them — avoid typing personal details.'
+                  ? t.aiNote
                   : undefined
               }
             />

@@ -282,6 +282,9 @@ class ClaimSubmission(BaseModel):
     documents: List[DocumentMetadata]
     ytd_claims_amount: Decimal = Field(default=Decimal("0"))
     claims_history: List[ClaimHistoryItem] = Field(default_factory=list)
+    # Optional language for member-facing wording (e.g. "hi" = Hindi). Only the
+    # explanation's member summary uses it; decisions and amounts never depend on it.
+    preferred_language: Optional[str] = Field(default=None, max_length=8)
     simulate_component_failure: bool = Field(
         default=False,
         description="Test flag — when True, forces a simulated component failure in Phase 1+.",

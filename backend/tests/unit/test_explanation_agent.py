@@ -208,3 +208,21 @@ class TestNoHallucinatedFacts:
         agent = ExplanationAgent(ai_provider=None)
         result = await agent.run(make_claim(), decision)
         assert not any("fraud" in r.lower() for r in result.key_reasons)
+
+
+class TestMemberLanguage:
+    def test_default_member_language_is_english(self):
+        agent = ExplanationAgent()
+        assert agent._build_evidence(make_claim(), make_decision())["member_language"] == "English"
+
+    def test_hindi_preference_reaches_the_explanation(self):
+        agent = ExplanationAgent()
+        claim = make_claim()
+        claim.submission.preferred_language = "hi"
+        assert agent._build_evidence(claim, make_decision())["member_language"] == "Hindi"
+
+    def test_prompt_tells_the_model_to_use_member_language(self):
+        from app.ai.prompts.explanation import EXPLANATION_SYSTEM_PROMPT
+
+        assert "member_language" in EXPLANATION_SYSTEM_PROMPT
+        assert "operations_summary, deductions, policy_findings and warnings are" in EXPLANATION_SYSTEM_PROMPT

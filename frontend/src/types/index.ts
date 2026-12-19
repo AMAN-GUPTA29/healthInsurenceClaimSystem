@@ -508,6 +508,8 @@ export interface ClaimSubmissionFields {
   claimed_amount: number
   hospital_name?: string
   ytd_claims_amount?: number
+  /** Optional member language for the decision explanation ('hi' = Hindi). */
+  language?: string
 }
 
 export type DocumentProcessingStatus = 'PENDING' | 'PROCESSED' | 'FAILED'

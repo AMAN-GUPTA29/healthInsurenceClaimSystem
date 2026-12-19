@@ -156,7 +156,7 @@ export const assistantApi = {
   },
 
   submitClaim: (
-    fields: { member_id: string; policy_id: string; claim_category: ClaimCategory; treatment_date: string; claimed_amount: number },
+    fields: { member_id: string; policy_id: string; claim_category: ClaimCategory; treatment_date: string; claimed_amount: number; language?: string },
     files: File[]
   ): Promise<ClaimResponse> => claimsApi.submit(fields, files),
 }
