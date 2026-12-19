@@ -379,3 +379,150 @@ async def test_chat_urgent_mode_flag_and_rules(client_factory):
     assert '"urgent": true' in req.messages[0].content
     assert "PAYOUT time after approval: usually within 1–2 minutes" in req.messages[0].content
     assert "once approved" in req.system_prompt
+
+
+@pytest.mark.anyio
+async def test_chat_prompt_has_plan_catalog_for_general_questions(client_factory):
+    import json
+
+    provider = _ChatProvider(_ANSWER)
+    client = await _chat_client(client_factory, provider)
+    await client.post("/api/v1/assistant/chat", json={"message": "what plans are available?"})
+    req = provider.requests[0]
+    prompt = req.messages[0].content
+    assert "PLANS (general information" in prompt
+    for expected in ("Premium", "Plus", "Parents Top-up", "annual enrolment"):
+        assert expected in prompt, expected
+    assert "_note" not in prompt and "ILLUSTRATIVE DEMO CONTENT" not in prompt
+    assert "Never apply Plus/Premium/add-on benefits to their claim" in req.system_prompt
+    with open("../policy_terms.json", encoding="utf-8") as f:
+        policy = json.load(f)
+    for member in policy["members"]:
+        assert member["name"] not in prompt and member["date_of_birth"] not in prompt
+
+
+# ── Member claims summary + year-to-date from the database ─────────────────
+
+
+async def _seed_claim(claim_id, member_id, treatment_date, decision=None, approved=None, claimed="1500",
+                      category="CONSULTATION", status="DECIDED"):
+    from datetime import datetime, timezone
+    from decimal import Decimal
+
+    from app.repositories.claim_models import ClaimORM
+    from app.repositories.database import get_session
+
+    now = datetime.now(timezone.utc)
+    async with get_session() as session:
+        session.add(ClaimORM(
+            claim_id=claim_id, member_id=member_id, policy_id="PLUM_GHI_2024", claim_category=category,
+            treatment_date=treatment_date, claimed_amount=Decimal(claimed), status=status,
+            decision_json=({"decision": decision, "approved_amount": approved} if decision else None),
+            created_at=now, updated_at=now,
+        ))
+
+
+@pytest.mark.anyio
+async def test_claims_summary_endpoint(client_factory):
+    from datetime import date, timedelta
+
+    from app.services.claims_summary import policy_year_bounds
+
+    client, _ = await client_factory()
+    start, _end = policy_year_bounds(date.today(), date(2024, 4, 1))
+    await _seed_claim("CLM-S1", "EMP002", start, "APPROVED", "1350.00")
+    await _seed_claim("CLM-S2", "EMP002", start, "MANUAL_REVIEW", "900.00", claimed="1000")
+    await _seed_claim("CLM-S3", "EMP002", start + timedelta(days=0), "REJECTED", "0", claimed="7500")
+    await _seed_claim("CLM-OTHER", "EMP003", start, "APPROVED", "4000.00")  # another member — not included
+
+    r = await client.get("/api/v1/members/emp002/claims-summary")
+    assert r.status_code == 200
+    s = r.json()
+    assert (s["member_id"], s["total_claims"], s["approved"], s["under_review"], s["rejected"]) == ("EMP002", 3, 1, 1, 1)
+    assert s["current_year"]["used"] == "1350.00"
+    assert s["current_year"]["pending_review"] == "900.00"
+    assert s["current_year"]["remaining"] == "48650.00"
+    assert (await client.get("/api/v1/members/EMP999/claims-summary")).status_code == 404
+
+
+def _tc004_responses():
+    return [_classified("PRESCRIPTION"), _classified("HOSPITAL_BILL"), _PRESCRIPTION, _bill(total="1500.00")]
+
+
+async def _submit_tc004(client, **extra):
+    data = {"member_id": "EMP001", "policy_id": "PLUM_GHI_2024", "claim_category": "CONSULTATION",
+            "treatment_date": "2024-11-01", "claimed_amount": "1500", **extra}
+    r = await client.post("/api/v1/claims", data=data, files=_files("rx.pdf", "bill.pdf"))
+    assert r.status_code == 201, r.text
+    return r.json()
+
+
+@pytest.mark.anyio
+async def test_claims_api_fills_year_to_date_and_caps_at_remaining_annual_limit(client_factory):
+    from datetime import date
+
+    client, _ = await client_factory(_tc004_responses())
+    # ₹49,000 already approved this policy year (Apr 2024 – Mar 2025) -> only ₹1,000 left.
+    await _seed_claim("CLM-PRIOR", "EMP001", date(2024, 10, 10), "APPROVED", "49000.00", claimed="49000")
+    body = await _submit_tc004(client)
+    decision = body["decision"]
+    assert decision["decision"] == "APPROVED"
+    assert decision["approved_amount"] in ("900.00", "900")  # 1,000 cap, then 10% co-pay
+    breakdown = body["financial_calculation_result"]
+    assert breakdown["annual_limit_applied"] is True
+
+    from app.repositories.claim_models import ClaimORM
+    from app.repositories.database import get_session
+    async with get_session() as session:
+        row = await session.get(ClaimORM, body["claim_id"])
+        assert str(row.ytd_claims_amount) in ("49000.00", "49000")
+
+
+@pytest.mark.anyio
+async def test_claims_api_explicit_year_to_date_is_still_respected(client_factory):
+    from datetime import date
+
+    client, _ = await client_factory(_tc004_responses())
+    await _seed_claim("CLM-PRIOR", "EMP001", date(2024, 10, 10), "APPROVED", "49000.00", claimed="49000")
+    body = await _submit_tc004(client, ytd_claims_amount="0")
+    assert body["decision"]["approved_amount"] in ("1350.00", "1350")
+
+
+@pytest.mark.anyio
+async def test_claims_from_an_earlier_policy_year_do_not_reduce_the_limit(client_factory):
+    from datetime import date
+
+    client, _ = await client_factory(_tc004_responses())
+    await _seed_claim("CLM-OLD", "EMP001", date(2024, 3, 20), "APPROVED", "49000.00", claimed="49000")
+    await _seed_claim("CLM-PENDING", "EMP001", date(2024, 10, 12), "MANUAL_REVIEW", "40000.00", claimed="40000")
+    body = await _submit_tc004(client)
+    assert body["decision"]["decision"] == "APPROVED"
+    assert body["decision"]["approved_amount"] in ("1350.00", "1350")
+
+
+@pytest.mark.anyio
+async def test_chat_gets_the_members_numbers_but_not_their_id(client_factory):
+    from datetime import date
+
+    from app.services.claims_summary import policy_year_bounds
+
+    start, _ = policy_year_bounds(date.today(), date(2024, 4, 1))
+    provider = _ChatProvider(_ANSWER)
+    client = await _chat_client(client_factory, provider)
+    await _seed_claim("CLM-SECRETX", "EMP001", start, "APPROVED", "1350.00")
+    await client.post("/api/v1/assistant/chat", json={"message": "how much limit do I have left?", "member_id": "emp001"})
+    req = provider.requests[0]
+    prompt = req.messages[0].content
+    assert "YOUR CLAIMS" in prompt
+    assert '"used": "1350.00"' in prompt and '"remaining": "48650.00"' in prompt
+    assert "EMP001" not in prompt and "emp001" not in prompt and "CLM-SECRETX" not in prompt
+    assert "Rajesh" not in prompt
+    assert "Quote its" in req.system_prompt or "quote exactly" in prompt
+
+
+@pytest.mark.anyio
+async def test_chat_without_member_id_has_no_claims_section(client_factory):
+    provider = _ChatProvider(_ANSWER)
+    client = await _chat_client(client_factory, provider)
+    await client.post("/api/v1/assistant/chat", json={"message": "hello"})
+    assert "YOUR CLAIMS" not in provider.requests[0].messages[0].content

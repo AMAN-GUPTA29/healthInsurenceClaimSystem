@@ -50,11 +50,13 @@ from app.api.deps import (
     ClaimsPipelineDep,
     DocumentInputAdapterDep,
     DocumentStorageDep,
+    PolicyRepositoryDep,
 )
 from app.api.v1.schemas import ClaimListResponse, ClaimResponse
 from app.domain.models import Claim, ClaimCategory, generate_claim_id
 from app.domain.trace import TraceContext
 from app.repositories.trace_repository import TraceRepository
+from app.services.claims_summary import year_to_date_used
 from app.tracing.service import TraceService
 
 router = APIRouter()
@@ -79,13 +81,17 @@ async def submit_claim(
     pipeline: ClaimsPipelineDep,
     claim_repository: ClaimRepositoryDep,
     document_storage: DocumentStorageDep,
+    policy_repository: PolicyRepositoryDep,
     member_id: str = Form(...),
     policy_id: str = Form(...),
     claim_category: str = Form(...),
     treatment_date: date = Form(...),
     claimed_amount: str = Form(...),
     hospital_name: Optional[str] = Form(None),
-    ytd_claims_amount: str = Form("0"),
+    # Omitted (the normal case) -> filled in from this member's approved claims in the
+    # same policy year (app/services/claims_summary.py), so the annual OPD limit the
+    # pipeline applies matches what the member sees in their claims summary.
+    ytd_claims_amount: Optional[str] = Form(None),
     simulate_component_failure: bool = Form(False),
     documents: List[UploadFile] = File(...),
 ) -> ClaimResponse:
@@ -96,9 +102,13 @@ async def submit_claim(
 
     try:
         amount = Decimal(claimed_amount)
-        ytd_amount = Decimal(ytd_claims_amount)
+        ytd_amount = Decimal(ytd_claims_amount) if ytd_claims_amount not in (None, "") else None
     except InvalidOperation:
         raise HTTPException(status_code=422, detail="claimed_amount/ytd_claims_amount must be numeric.")
+
+    if ytd_amount is None:
+        history = await claim_repository.list_member_claims(member_id.strip())
+        ytd_amount = year_to_date_used(history, treatment_date, policy_repository.policy_start_date)
 
     claim_id = generate_claim_id()
 

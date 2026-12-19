@@ -259,6 +259,32 @@ class ClaimRepository(BaseRepository[Claim, str]):
                 for row in rows
             ]
 
+    async def list_member_claims(self, member_id: str, *, exclude_claim_id: Optional[str] = None):
+        """The member's persisted claims with their decision and approved amount —
+        for the claims summary and the year-to-date amount (app/services/claims_summary.py).
+        Reads columns + `decision_json` only; never reconstructs full claims."""
+        from app.services.claims_summary import MemberClaimRecord, to_decimal
+
+        async with get_session() as session:
+            stmt = select(ClaimORM).where(ClaimORM.member_id == member_id)
+            if exclude_claim_id is not None:
+                stmt = stmt.where(ClaimORM.claim_id != exclude_claim_id)
+            rows = (await session.execute(stmt)).scalars().all()
+            records = []
+            for row in rows:
+                decision_json = row.decision_json or {}
+                decision = decision_json.get("decision")
+                records.append(MemberClaimRecord(
+                    claim_id=row.claim_id,
+                    treatment_date=row.treatment_date,
+                    category=ClaimCategory(row.claim_category),
+                    claimed_amount=row.claimed_amount,
+                    status=row.status,
+                    decision=DecisionType(decision) if decision else None,
+                    approved_amount=to_decimal(decision_json.get("approved_amount")),
+                ))
+            return records
+
 
 def _to_domain(row: ClaimORM, doc_rows: List[ClaimDocumentORM]) -> Claim:
     documents = [

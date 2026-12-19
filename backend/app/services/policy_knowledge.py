@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 from functools import lru_cache
+from pathlib import Path
 from typing import Any, Dict
 
 from app.config.paths import resolve_source_file
@@ -47,6 +48,20 @@ def build_policy_knowledge(raw: Dict[str, Any]) -> Dict[str, Any]:
     if period:
         knowledge["policy_period"] = period
     return knowledge
+
+
+_PLAN_CATALOG = Path(__file__).with_name("plan_catalog.json")
+
+
+@lru_cache(maxsize=1)
+def plan_catalog_text() -> str:
+    """General plan information for "what plans are there?" questions —
+    illustrative demo content (see the file's _note). Never used to decide a
+    claim; the member's own coverage always comes from policy_terms.json."""
+    with open(_PLAN_CATALOG, "r", encoding="utf-8") as f:
+        catalog = json.load(f)
+    catalog.pop("_note", None)
+    return json.dumps(catalog, ensure_ascii=False, indent=1)
 
 
 @lru_cache(maxsize=4)

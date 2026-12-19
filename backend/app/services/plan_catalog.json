@@ -1,0 +1,60 @@
+{
+  "_note": "ILLUSTRATIVE DEMO CONTENT for the AI claims assistant's general questions (plans, upgrades, how things work). Made up for demonstration: not real products, prices or insurer terms. It is NEVER used to decide a claim — claims are decided only by policy_terms.json. Keep the 'Standard' entry consistent with policy_terms.json.",
+  "employer_programme": "Group health benefits offered through your employer. Every employee is enrolled in Standard at no cost; Plus and Premium are voluntary upgrades.",
+  "plans": [
+    {
+      "name": "Standard",
+      "is_current_plan_for_members_of": "PLUM_GHI_2024",
+      "who_pays": "Employer-paid (free for employees)",
+      "summary": "The plan you are on today. Its exact limits, co-pays, waiting periods and exclusions are the POLICY section — always use POLICY for its numbers.",
+      "highlights": [
+        "OPD cover for consultations, tests, medicines, dental, eye care and AYUSH",
+        "Family floater for spouse, children and parents",
+        "Cashless or discounted treatment at network hospitals"
+      ]
+    },
+    {
+      "name": "Plus",
+      "who_pays": "Voluntary upgrade: ₹4,500 a year per employee (family included), deducted monthly from salary",
+      "summary": "More OPD money and lower co-pays for families who see doctors often.",
+      "highlights": [
+        "Annual OPD limit ₹75,000; per-claim limit ₹10,000",
+        "Consultation co-pay 5% (instead of 10%); consultation sub-limit ₹3,500",
+        "Unlimited free teleconsultations with general physicians",
+        "Dental sub-limit ₹15,000, including one scaling and cleaning a year",
+        "Vision sub-limit ₹8,000; one new pair of glasses every year",
+        "Mental health: 12 counselling sessions a year",
+        "Waiting period for diabetes, hypertension and thyroid: 30 days (instead of 90)"
+      ]
+    },
+    {
+      "name": "Premium",
+      "who_pays": "Voluntary upgrade: ₹9,800 a year per employee (family included), deducted monthly from salary",
+      "summary": "Highest limits, no co-pay, and extra wellness benefits.",
+      "highlights": [
+        "Annual OPD limit ₹1,50,000; per-claim limit ₹25,000",
+        "No co-pay on any OPD category",
+        "Dental sub-limit ₹30,000, including braces for children under 18",
+        "Vision sub-limit ₹15,000; LASIK covered once, up to ₹25,000",
+        "AYUSH sub-limit ₹15,000, up to 40 sessions a year",
+        "Free annual full-body health check for employee and spouse",
+        "Maternity OPD (antenatal check-ups and scans) up to ₹20,000",
+        "Mental health: 24 counselling sessions a year"
+      ]
+    }
+  ],
+  "add_ons": [
+    { "name": "Parents Top-up", "price": "₹6,000 a year per parent", "what": "Adds ₹2,00,000 extra cover for parents above 60, with no co-pay on consultations." },
+    { "name": "Wellness Pack", "price": "₹1,200 a year", "what": "Gym and yoga discounts, monthly nutritionist call, annual health check for one family member." },
+    { "name": "Dental Plus", "price": "₹1,800 a year", "what": "Raises the dental sub-limit by ₹10,000 and covers root canal crowns." }
+  ],
+  "faqs": [
+    { "q": "How do I upgrade or change my plan?", "a": "Through the HR benefits portal during annual enrolment (1–31 March), or within 30 days of a life event such as marriage or the birth of a child. The assistant cannot change a plan." },
+    { "q": "How do I add a family member?", "a": "Add them on the HR benefits portal within 30 days of marriage, birth or adoption. Parents can be added only during annual enrolment." },
+    { "q": "Cashless vs reimbursement?", "a": "At a network hospital you can show your e-card for cashless or discounted treatment. Anywhere else you pay first and file a reimbursement claim here with your prescription and bill." },
+    { "q": "How long does a claim take?", "a": "Most claims are decided automatically in about a minute. Claims sent for manual review usually take 3–5 working days." },
+    { "q": "When do I get the money?", "a": "Once a claim is approved, the approved amount is usually transferred within the PAYOUT time." },
+    { "q": "What if my claim is rejected?", "a": "The decision explains why. You can file again with the missing documents, or raise a query with HR, who will take it up with the insurer." },
+    { "q": "Is my information safe?", "a": "Documents are used only to process your claim. The assistant is not sent your name or member ID with chat messages." }
+  ]
+}

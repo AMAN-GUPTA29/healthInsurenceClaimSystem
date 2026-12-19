@@ -13,7 +13,10 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from app.api.deps import PolicyRepositoryDep
+from datetime import date
+
+from app.api.deps import ClaimRepositoryDep, PolicyRepositoryDep
+from app.services.claims_summary import MemberClaimsSummary, load_member_summary
 
 router = APIRouter()
 
@@ -42,3 +45,23 @@ async def get_member(member_id: str, policy_repository: PolicyRepositoryDep) -> 
         policy_id=policy_repository.policy_id,
         relationship=member.relationship.value,
     )
+
+
+@router.get(
+    "/members/{member_id}/claims-summary",
+    response_model=MemberClaimsSummary,
+    summary="Member Claims Summary",
+    description=(
+        "Read-only. How many claims this member has made, how much of the annual OPD limit is used and "
+        "left (current policy year), per-category usage and recent claims. Approved + partly approved "
+        "claims count as used; claims under manual review are pending, not deducted."
+    ),
+    tags=["Members"],
+)
+async def get_member_claims_summary(
+    member_id: str, policy_repository: PolicyRepositoryDep, claim_repository: ClaimRepositoryDep
+) -> MemberClaimsSummary:
+    normalized = member_id.strip().upper()
+    if policy_repository.get_member(normalized) is None:
+        raise HTTPException(status_code=404, detail=f"Member '{member_id}' was not found on this policy.")
+    return await load_member_summary(claim_repository, policy_repository, normalized, date.today())
